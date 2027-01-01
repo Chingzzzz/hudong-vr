@@ -82,8 +82,8 @@
   #startCard h2{margin:0 0 4px;font-size:17px;color:#274b3a;letter-spacing:.05em}
   #startCard p{margin:0 0 11px;font-size:13px;line-height:1.6;color:#5f5138}
   #startBtn{min-height:48px;width:100%;font-size:16px}
-  #toast{left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);background:rgba(23,48,58,.88);color:#fff7e0;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;white-space:normal;text-align:center;line-height:1.45}
-  #err{inset:auto 12px 12px 12px;background:#7a1f1f;color:#fff;border-radius:12px;padding:12px;font-size:13px;display:none;z-index:50}
+  #toast{left:50%;top:calc(env(safe-area-inset-top,0px) + 176px);z-index:16;transform:translateX(-50%);background:rgba(23,48,58,.88);color:#fff7e0;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;white-space:normal;text-align:center;line-height:1.45}
+  #err{inset:auto 12px 12px 12px;background:#7a1f1f;color:#fff;border-radius:12px;padding:12px;font-size:13px;display:none;z-index:50;cursor:pointer}
   #warmOverlay{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.55;transition:opacity .3s;background:radial-gradient(ellipse at 50% 42%,rgba(255,196,96,.08),rgba(255,150,60,.14) 58%,rgba(96,44,12,.26))}
   #loading{margin-top:10px;background:rgba(23,48,58,.92);color:#fff7e0;border:1px solid rgba(255,217,138,.45);border-radius:14px;padding:10px 14px 12px;text-align:center;pointer-events:none}
   #loadingText{font-size:13.5px;font-weight:700;letter-spacing:.04em}
@@ -126,7 +126,6 @@
   /* house interaction prompt (door / chair / lamp / TV / bed) */
   #houseBtn{left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 92px);transform:translateX(-50%);display:none;min-height:52px;min-width:210px;font-size:16px;z-index:12}
   body.driving #houseBtn,body.intro #houseBtn{display:none!important}
-  @media (max-width:640px){#houseBtn{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 238px)}}
   #npcDialog{left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px);transform:translate(-50%,16px);width:min(92vw,520px);background:rgba(255,251,240,.96);backdrop-filter:blur(10px);border:1.5px solid rgba(217,127,38,.45);border-radius:18px;padding:13px 16px 12px;box-shadow:0 16px 44px rgba(60,45,10,.34);z-index:13;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
   #npcDialog.open{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
   #npcDialogHead{display:flex;align-items:center;gap:8px}
@@ -140,8 +139,7 @@
   #npcDots i.on{background:#d97f26}
   #npcNext{margin-left:auto;min-height:44px;min-width:118px;font-size:15px}
   @media (max-width:640px){
-    #npcTalkBtn{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 238px)}
-    #npcDialog{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px);padding:11px 13px 10px}
+    #npcDialog{padding:11px 13px 10px}
     #npcText{font-size:14.5px}
   }
   @media (prefers-reduced-motion:reduce){#npcDialog{transition:opacity .15s ease}}
@@ -154,15 +152,16 @@
     #pedals{right:130px;gap:7px}
     .pedal{width:62px;font-size:14px}
     #gasPedal{height:92px}#brakePedal{height:70px}
-    #speedo{left:12px;transform:none;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 218px);min-width:104px;padding:6px 12px 7px}
     #speedoNum{font-size:27px}
-    #enterCarBtn{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 172px)}
   }
   @media (max-width:640px){
     .btn{min-width:92px;min-height:38px;font-size:12.5px;padding:6px 12px}
     #startCard{padding:12px 14px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px)}
     #startCard h2{font-size:15px}
     #startCard p{font-size:12px;max-height:58px;overflow-y:auto;text-align:left}
+  }
+  @media (min-width:641px) and (max-width:900px){
+    #enterCarBtn,#npcTalkBtn,#houseBtn{top:calc(env(safe-area-inset-top,0px) + 248px);bottom:auto}
   }
   /* ---------- spot map panel: minimap + teleport pins + spot grid ---------- */
   #mapPanel{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(23,48,58,.5);backdrop-filter:blur(3px);padding:12px;padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)}
@@ -218,15 +217,15 @@
     /* phone: near-fullscreen sheet, map full width on top,
        spot list fills the space below it */
     #mapPanel{padding:6px;padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 6px)}
-    #mapSheet{width:100%;height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"head" "stage" "spots";gap:10px;padding:11px;border-radius:16px}
+    #mapSheet{width:100%;height:auto;max-height:100%;overflow-y:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"head" "stage" "spots";gap:10px;padding:11px;border-radius:16px}
     #mapHead h2{font-size:19px}
     #mapHead p{font-size:12.5px}
     #mapStage{width:100%}
-    #spotGrid{grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(44px,1fr);gap:7px}
+    #spotGrid{grid-template-columns:repeat(2,1fr);grid-auto-rows:48px;gap:7px;overflow:visible}
     .spotBtn{min-height:44px;font-size:14.5px}
     .pin{width:44px;height:44px}
     .pin i{width:19px;height:19px}
-    .pin span{font-size:12px;top:34px;padding:4px 7px}
+    .pin span{font-size:11.5px;top:34px;padding:3px 6px}
     /* same stagger as desktop; only the east pair needs a touch more air */
     .pin[data-target="ohanaBtn"] span{bottom:40px}
     #startCard{left:12px;right:130px;width:auto;transform:none}
@@ -240,9 +239,31 @@
   }
   /* short / landscape screens: keep the sidebar layout, full-bleed sheet */
   @media (max-height:540px){
-    #buttons{gap:4px}
-    #buttons .btn{min-height:30px;padding:5px 10px;font-size:11.5px}
-    #minimap{width:140px;height:114px}
+    #buttons{display:grid;grid-template-columns:repeat(2,106px);width:218px;gap:5px;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)}
+    #buttons .btn{min-height:32px;padding:5px 8px;font-size:11.5px}
+    #minimap{width:120px;height:98px}
+    #topbar{max-width:min(46vw,430px)}
+    #vrPills{max-width:calc(100vw - 246px);
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)}
+    #joy{width:96px;height:96px;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 64px)}
+    #questPanel{top:auto;max-width:min(92vw,420px);
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 64px)}
+    #toast{top:auto;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 64px)}
+    body.questing #toast{top:auto;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 140px)}
+    #enterCarBtn,#npcTalkBtn,#houseBtn{top:auto;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 64px)}
+    #shutterBtn{left:auto;right:248px;transform:none;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 64px)}
+    #shutterBtn:active{transform:scale(.93)}
+    .vrPanel{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 64px);
+      max-height:calc(100dvh - 76px);overflow-y:auto}
+    #vrHelpPanel{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px);
+      max-height:calc(100dvh - 24px)}
+    #aiPanel,#aboutPanel{max-height:calc(100dvh - 76px)}
     #mapPanel{padding:6px;padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 6px)}
     #mapSheet{width:100%;height:100%;grid-template-columns:minmax(0,1fr) 196px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"head head" "stage spots";gap:10px;padding:11px;border-radius:16px}
     #mapHead h2{font-size:18px}
@@ -269,10 +290,14 @@
     flex-direction:column;align-items:center;padding-top:15dvh;text-align:center;
     transition:transform 1.1s ease,opacity .8s ease}
   #introSlogan.lift{transform:translateY(-10.5dvh) scale(.64)}
+  #introSlogan.lift .sloganMain{background:rgba(23,48,58,.48);border-radius:999px;
+    padding:8px 42px 10px 30px;box-shadow:0 8px 28px rgba(23,48,58,.35)}
+  #introSlogan.lift .sloganMission{background:rgba(23,48,58,.42);border-radius:999px;
+    padding:5px 16px}
   body.descending #introSlogan{opacity:0}
-  .sloganSub{font-size:13px;font-weight:700;letter-spacing:.62em;text-indent:.62em;color:#fff3d6;
+  .sloganSub{text-shadow:0 1px 10px rgba(74,44,8,.65);font-size:13px;font-weight:700;letter-spacing:.62em;text-indent:.62em;color:#fff3d6;
     -webkit-text-stroke:.6px rgba(74,44,8,.55);animation:introFadeUp 1.6s ease .7s both}
-  .sloganMain{margin-top:12px;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  .sloganMain{margin-top:12px;text-shadow:0 2px 18px rgba(74,44,8,.55),0 1px 3px rgba(74,44,8,.6);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
     font-size:clamp(27px,6.4vw,60px);font-weight:700;letter-spacing:.13em;text-indent:.13em;
     color:#fff8e6;-webkit-text-stroke:1px rgba(74,44,8,.45);
     animation:introFadeUp 1.9s ease .95s both}
@@ -282,11 +307,11 @@
   @keyframes introFadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
   @keyframes introLineIn{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
   #introLoad{position:fixed;z-index:32;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 20px);
-    transform:translate(-50%,26px);opacity:0;pointer-events:none;width:min(92vw,446px);
+    transform:translate(-50%,26px);opacity:0;visibility:hidden;pointer-events:none;width:min(92vw,446px);
     background:rgba(255,251,240,.95);backdrop-filter:blur(10px);border:1px solid rgba(178,116,26,.4);
     border-radius:18px;padding:15px 18px 13px;box-shadow:0 16px 44px rgba(60,45,10,.34);
-    transition:transform .75s cubic-bezier(.2,.9,.3,1.15),opacity .6s ease}
-  #introLoad.show{transform:translate(-50%,0);opacity:1}
+    transition:transform .75s cubic-bezier(.2,.9,.3,1.15),opacity .6s ease,visibility .6s}
+  #introLoad.show{transform:translate(-50%,0);opacity:1;visibility:visible}
   body.descending #introLoad{opacity:0;transform:translate(-50%,26px)}
   .loadHead{display:flex;align-items:baseline;justify-content:space-between;color:#274b3a}
   .loadHead span:first-child{font-size:17px;font-weight:800;letter-spacing:.08em}
@@ -313,6 +338,9 @@
     letter-spacing:.06em;padding:13px 22px;cursor:pointer;
     box-shadow:0 12px 32px rgba(20,60,70,.45)}
   #introVrBtn:active{transform:scale(.96)}
+  #introVrBtn.unsupported{min-height:42px;padding:10px 15px;font-size:13px;opacity:.88}
+  @media (max-width:640px){#introSlogan{padding-top:12dvh}
+    #introSlogan.lift{transform:translateY(-7dvh) scale(.72)}}
   body.descending #introVrBtn{opacity:0;visibility:hidden;pointer-events:none}
   /* enter-the-map button: sits at the bottom center, above the safe
      area, once loading is done (or right away, in a loading state,
@@ -381,7 +409,7 @@
     border:1px solid rgba(217,127,38,.4);display:grid;place-items:center}
   #questIcon svg{width:36px;height:36px}
   #questMain{min-width:0}
-  #questTitle{font-size:15.5px;font-weight:900;color:#274b3a;letter-spacing:.03em;white-space:nowrap}
+  #questTitle{font-size:15.5px;font-weight:900;color:#274b3a;letter-spacing:.03em;overflow-wrap:anywhere}
   #questSub{font-size:12.5px;font-weight:700;color:#8a6420;line-height:1.45}
   #questSub b{color:#274b3a;font-size:13.5px}
   #questQuit{flex:none;margin-left:2px;min-height:40px;border:1px solid rgba(146,105,40,.4);
@@ -434,7 +462,7 @@
     background:rgba(23,48,58,.46);backdrop-filter:blur(3px);padding:16px;
     padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px)}
   #revealCard.open{display:flex}
-  #revealInner{width:min(92vw,470px);background:rgba(255,251,240,.98);border-radius:22px;
+  #revealInner{width:min(92vw,470px);max-height:calc(100dvh - 40px);overflow-y:auto;background:rgba(255,251,240,.98);border-radius:22px;
     border:1.5px solid rgba(217,127,38,.5);box-shadow:0 22px 56px rgba(40,30,5,.45);
     padding:22px 22px 18px;text-align:center;animation:revealIn .45s cubic-bezier(.2,.9,.3,1.18) both}
   @keyframes revealIn{from{opacity:0;transform:translateY(22px) scale(.94)}
@@ -453,15 +481,14 @@
   #revealBtns{display:flex;gap:10px;margin-top:16px}
   #revealBtns .btn{flex:1;min-height:50px;font-size:15.5px}
   @media (max-width:640px){
-    #questPanel{top:calc(env(safe-area-inset-top,0px) + 196px);padding:7px 8px 7px 10px;gap:9px}
+    #questPanel{top:calc(env(safe-area-inset-top,0px) + 248px);padding:7px 8px 7px 10px;gap:9px}
     #questIcon{width:42px;height:42px}
     #questTitle{font-size:14.5px}
     #questSub{font-size:12px}
     #photoFrame{left:4vw;right:4vw;top:24dvh;bottom:24dvh}
     .photoChip{min-width:56px;padding:5px 6px 4px;font-size:10.5px}
     .photoChip svg{width:26px;height:26px}
-    #shutterBtn{width:72px;height:72px;
-      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 108px)}
+    #shutterBtn{width:72px;height:72px}
     #revealInner{padding:18px 17px 15px}
     #revealHead{font-size:18px}
     #revealReport{font-size:15.5px}
@@ -471,8 +498,16 @@
     #revealInner{animation:none}
     #photoFlash.go{animation-duration:.2s}
   }
-  body.questing #toast{top:calc(env(safe-area-inset-top,0px) + 126px);z-index:16}
-  @media (max-width:640px){body.questing #toast{top:calc(env(safe-area-inset-top,0px) + 264px)}}
+  body.questing #toast{top:calc(env(safe-area-inset-top,0px) + 176px);z-index:16}
+  @media (max-width:1180px){
+    #questPanel{top:calc(env(safe-area-inset-top,0px) + 176px)}
+    #toast{top:calc(env(safe-area-inset-top,0px) + 244px)}
+    body.questing #toast{top:calc(env(safe-area-inset-top,0px) + 244px)}
+  }
+  @media (max-width:640px){
+    #toast{top:calc(env(safe-area-inset-top,0px) + 248px);max-width:calc(100vw - 24px)}
+    body.questing #toast{top:calc(env(safe-area-inset-top,0px) + 318px)}
+  }
   /* ---------- finale: Mazu opens her eyes ---------- */
   body.finale #topbar,body.finale #minimapWrap,body.finale #buttons,
   body.finale #joy,body.finale #enterCarBtn,body.finale #npcTalkBtn,body.finale #npcDialog,
@@ -614,7 +649,7 @@
   @media (max-width:640px){
     /* compact strip on phones: title + chips + buttons only, so the
        base grid and both module trays stay fully visible under it */
-    #buildPanel{top:calc(env(safe-area-inset-top,0px) + 150px);left:12px;
+    #buildPanel{left:12px;
       right:12px;width:auto;padding:10px 96px 9px 12px;min-height:58px}
     #buildPanel>p,#buildPanel .vrNote{display:none}
     #buildPanel h3{display:none}
@@ -629,16 +664,35 @@
      show the driving keys; activity panels still hide */
   body.driving #vrHelpPanel{display:block!important}
   @media (max-width:640px){
-    #vrPills{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 214px)}
+    /* pills own the bottom row (two wrapped rows); joystick and the
+       button column sit above them so nothing overlaps anything */
+    #vrPills{left:12px;right:12px;max-width:none;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)}
     .vrPill{min-height:40px;padding:9px 12px;font-size:13px}
-    .vrPanel{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 264px)}
-    #vrHelpPanel{right:132px;width:calc(100vw - 144px);
-      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px);
-      max-height:calc(100dvh - 216px)}
+    #joy{left:12px;width:104px;height:104px;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 108px)}
+    #buttons{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 108px)}
+    .vrPanel{left:12px;right:12px;width:auto;overflow-y:auto;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 108px);
+      max-height:calc(100dvh - 356px)}
+    #vrHelpPanel{left:12px;right:12px;width:auto;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 108px);
+      max-height:calc(100dvh - 356px)}
+    #buildPanel{top:calc(env(safe-area-inset-top,0px) + 248px);bottom:auto;max-height:none}
+    /* walk-up prompts live under the quest panel, clear of joy/pills/buttons */
+    #enterCarBtn,#npcTalkBtn,#houseBtn{top:calc(env(safe-area-inset-top,0px) + 320px);
+      bottom:auto;min-width:min(78vw,300px)}
+    #npcDialog{left:12px;right:12px;width:auto;transform:translateY(16px);
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 108px)}
+    #npcDialog.open{transform:translateY(0)}
+    #shutterBtn{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 108px)}
+    #pedals{right:130px;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 108px)}
+    #speedo{left:12px;transform:none;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 224px);
+      min-width:104px;padding:6px 12px 7px}
   }
-  @media (max-height:540px){
-    #vrHelpPanel{max-height:calc(100dvh - 150px)}
-  }
+
   @media (prefers-reduced-motion:reduce){.vrPanel{transition:opacity .15s ease}}
   @media (prefers-reduced-motion:reduce){
     #finaleInner{animation:none}
@@ -648,7 +702,7 @@
 
   /* ---------- AI Agent guide （小湖） + about / USR panel ---------- */
   #vrPills{flex-wrap:wrap;max-width:min(94vw,560px)}
-  .sloganMission{margin-top:14px;font-size:clamp(13px,2.6vw,17px);font-weight:800;
+  .sloganMission{text-shadow:0 1px 10px rgba(74,44,8,.65);margin-top:14px;font-size:clamp(13px,2.6vw,17px);font-weight:800;
     letter-spacing:.14em;text-indent:.14em;color:#fff3d6;
     -webkit-text-stroke:.5px rgba(74,44,8,.5);animation:introFadeUp 1.6s ease 1.7s both}
   body.descending .sloganMission{opacity:0}
@@ -690,7 +744,7 @@
   .aiAct.primary{background:linear-gradient(135deg,#1db894,#0f7a64);color:#fff;
     border-color:rgba(255,255,255,.7)}
   .aiAct:active{transform:scale(.96)}
-  #aiForm{display:flex;gap:7px;margin-top:10px}
+  #aiForm{display:flex;gap:7px;margin-top:10px;position:sticky;bottom:0;z-index:2;background:rgba(255,251,240,.97);padding:8px 0 2px}
   #aiInput{flex:1;min-width:0;min-height:46px;border-radius:999px;
     border:1.5px solid rgba(21,145,123,.55);background:#fff;padding:10px 16px;
     font:600 15px/1.3 "Noto Sans TC","PingFang TC",system-ui,sans-serif;color:#274b3a}
@@ -716,8 +770,8 @@
   .finaleChips span{background:#274b3a;color:#ffd98a;border-radius:999px;
     padding:3px 10px;font-size:11.5px;font-weight:900;letter-spacing:.04em}
   @media (max-width:640px){
-    #aiPanel,#aboutPanel{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 318px);
-      max-height:calc(100dvh - 392px)}
+    #aiPanel,#aboutPanel{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 108px);
+      max-height:calc(100dvh - 356px)}
     #aiLog{max-height:118px}
     #aiPanel>p{display:none}
     .archGrid{grid-template-columns:1fr 1fr}
@@ -780,6 +834,33 @@
   }
   @media (prefers-reduced-motion:reduce){
     #aiWelcomeCard,#aiWelcomeAvatar,.vrPill.guidePulse{animation:none}}
+  /* short screens last: landscape phones match both width and height
+     queries, and the height rules must win or prompts fall off-screen */
+  @media (max-height:540px){
+    #buttons{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)}
+    #vrPills{left:12px;right:auto;max-width:calc(100vw - 246px);
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)}
+    #joy{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 64px)}
+    #questPanel{top:auto;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 64px)}
+    #toast{top:auto;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 64px)}
+    body.questing #toast{top:auto;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 140px)}
+    #enterCarBtn,#npcTalkBtn,#houseBtn{top:auto;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 64px)}
+    .vrPanel{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 64px);
+      max-height:calc(100dvh - 76px)}
+    #buildPanel{top:auto;
+      bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 64px)}
+    #vrHelpPanel{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px);
+      max-height:calc(100dvh - 24px)}
+    #aiPanel,#aboutPanel{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 64px);
+      max-height:calc(100dvh - 76px)}
+    #npcDialog{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 64px)}
+    #pedals{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)}
+    #speedo{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 170px)}
+  }
 </style>
 </head>
 <body class="loading intro" style="background:#8fc3e8">
@@ -961,9 +1042,9 @@ window.__hudongBootWatchdog=setTimeout(function(){
   <div class="vrSec">VR 操作（Meta Quest）</div>
   <p><b>傳送移動</b>：按住扳機，弧線指向地面，放開就傳送過去，不用搖桿走路、不會暈。</p>
   <p><b>雷射互動</b>：雷射指向嚮導、信箱、椅子按扳機，就能說話、送信、坐下，取代 E 鍵。雷射指向 AI 導覽員小湖按扳機，或在 VR 選單點「AI 導覽員小湖」，小湖會飛到你身旁跟著你，並跳出 3D 對話面板：點「我想看花」「帶我去拜拜」「任務卡住了」等問題，它依你的位置與任務進度推薦路線，點「帶我去」直接傳送、或「標記光柱」放金色光柱指路；不想跟了，面板裡可讓小湖回服務中心。指向發光積木、房間模組或太陽按住扳機抓取，搖桿上下調整距離；抓著房間模組時按握把鍵旋轉方向。</p>
-  <p><b>舒適轉向</b>：搖桿左右推一下，畫面一次轉 30 度。沒有手把時，看著目標停留一下也能傳送和互動。</p>
+  <p><b>舒適轉向</b>：搖桿左右推一下，畫面一次轉 30 度。沒有手把時，看著目標停留一下也能傳送和互動；抬頭停留開選單，開車時低頭停留下車。</p>
   <p><b>VR 選單</b>：頭盔裡不會出現平面版右邊那一排按鈕，畫面是乾淨的；需要時按 Y／B 鍵（或搖桿壓下）叫出選單：蓋房子、疊積木、拖太陽、開車、騎遊園車、AI 小湖、景點傳送、關於湖東、退出 VR 都在裡面，雷射點選即可。任務提示與訊息只會顯示在視野下方一小條，沒事時會自己淡出。</p>
-  <p><b>拍照任務</b>：兩個場景都進框、圖示亮起時，按任一扳機就喀嚓拍照。</p>
+  <p><b>拍照任務</b>：兩個場景都進框、圖示亮起時，按任一扳機就喀嚓拍照；想先移動位置，按住握把鍵瞄準地面、放開傳送。雷射指著嚮導或發光物時，扳機優先互動。</p>
   <p><b>開車／遊園車</b>：雷射指向車子按扳機上車；搖桿前推油門、後拉煞車倒車、左右轉向；按握把鍵下車。</p>
   <p><b>開場</b>：一進網頁就能按左上「進入 VR」，在頭盔裡看熱氣球開場，載入完成後用雷射按「進入湖東」。</p>
   <p class="vrNote">Quest 實機尚未測試，操作以 WebXR 規格實作，戴上頭盔若有異常請回報。再點一次右邊的「進入 VR・說明」或右上角「收起」就能把這張說明收回去。</p>
@@ -980,6 +1061,7 @@ window.__hudongBootWatchdog=setTimeout(function(){
   </div>
   <div id="aiStatus" role="status"></div>
   <div id="aiLog" aria-live="polite"></div>
+  <div id="aiActions"></div>
   <div id="aiQuick">
     <button class="aiChip" type="button" data-q="flower">我想看花</button>
     <button class="aiChip" type="button" data-q="worship">帶我去拜拜</button>
@@ -988,7 +1070,6 @@ window.__hudongBootWatchdog=setTimeout(function(){
     <button class="aiChip" type="button" data-q="coffee">喝咖啡</button>
     <button class="aiChip" type="button" data-q="quest">任務卡住了</button>
   </div>
-  <div id="aiActions"></div>
   <form id="aiForm">
     <input id="aiInput" type="text" maxlength="60" autocomplete="off"
       placeholder="打字問小湖：例如「想去老街逛逛」" aria-label="問 AI 導覽員小湖">
@@ -1089,17 +1170,17 @@ window.__hudongBootWatchdog=setTimeout(function(){
     </div>
     <div id="mapStage">
       <canvas id="bigmap" width="1024" height="832"></canvas>
-      <button class="pin" type="button" data-target="resetBtn" style="left:61.7%;top:59.6%" aria-label="傳送到媽祖廣場"><i></i><span>媽祖廣場</span></button>
-      <button class="pin" type="button" data-target="feilongBtn" style="left:17.7%;top:57.5%" aria-label="傳送到飛龍大橋"><i></i><span>飛龍大橋</span></button>
-      <button class="pin" type="button" data-target="leveeBtn" style="left:26%;top:68.8%" aria-label="傳送到西湖溪畔堤坡"><i></i><span>溪畔堤坡</span></button>
+      <button class="pin" type="button" data-target="resetBtn" style="left:64.6%;top:55.2%" aria-label="傳送到媽祖廣場"><i></i><span>廣場</span></button>
+      <button class="pin" type="button" data-target="feilongBtn" style="left:17.7%;top:57.5%" aria-label="傳送到飛龍大橋"><i></i><span>飛龍橋</span></button>
+      <button class="pin" type="button" data-target="leveeBtn" style="left:26%;top:68.8%" aria-label="傳送到西湖溪畔堤坡"><i></i><span>堤坡</span></button>
       <button class="pin" type="button" data-target="visitorBtn" style="left:35.4%;top:50.4%" aria-label="傳送到遊客服務中心"><i></i><span>遊客中心</span></button>
-      <button class="pin" type="button" data-target="riverStreetBtn" style="left:35.4%;top:57.5%" aria-label="傳送到河岸街道"><i></i><span>河岸街道</span></button>
+      <button class="pin" type="button" data-target="riverStreetBtn" style="left:35.4%;top:57.5%" aria-label="傳送到河岸街道"><i></i><span>河岸街</span></button>
       <button class="pin" type="button" data-target="gymBtn" style="left:34.2%;top:66.3%" aria-label="傳送到西湖鄉立體育館"><i></i><span>體育館</span></button>
-      <button class="pin" type="button" data-target="streetBtn" style="left:54.8%;top:70.6%" aria-label="傳送到湖東老街巷弄"><i></i><span>老街巷弄</span></button>
+      <button class="pin" type="button" data-target="streetBtn" style="left:54.8%;top:70.6%" aria-label="傳送到湖東老街巷弄"><i></i><span>老街</span></button>
       <button class="pin" type="button" data-target="coupleBtn" style="left:55.8%;top:82.3%" aria-label="傳送到西湖夫妻樹"><i></i><span>夫妻樹</span></button>
-      <button class="pin" type="button" data-target="flowerBtn" style="left:78.8%;top:62.5%" aria-label="傳送到波斯菊花海"><i></i><span>波斯菊花海</span></button>
-      <button class="pin" type="button" data-target="ohanaBtn" style="left:88.3%;top:62.9%" aria-label="傳送到噢哈娜咖啡屋"><i></i><span>噢哈娜咖啡</span></button>
-      <button class="pin" id="housePin" type="button" data-target="houseBtnSpot" style="left:70.2%;top:84.6%;display:none" aria-label="傳送到我的房子"><i></i><span>我的房子</span></button>
+      <button class="pin" type="button" data-target="flowerBtn" style="left:78.8%;top:62.5%" aria-label="傳送到波斯菊花海"><i></i><span>花海</span></button>
+      <button class="pin" type="button" data-target="ohanaBtn" style="left:88.3%;top:62.9%" aria-label="傳送到噢哈娜咖啡屋"><i></i><span>噢哈娜</span></button>
+      <button class="pin" id="housePin" type="button" data-target="houseBtnSpot" style="left:70.2%;top:84.6%;display:none" aria-label="傳送到我的房子"><i></i><span>我的家</span></button>
     </div>
     <div id="spotGrid">
       <button class="spotBtn" id="resetSpotBtn" type="button">媽祖廣場</button>
@@ -1135,11 +1216,39 @@ function dismissBootSplash(){var b=document.getElementById('bootSplash');
   if(window.__hudongBootWatchdog){clearTimeout(window.__hudongBootWatchdog);window.__hudongBootWatchdog=null;}
   if(!b)return;b.style.opacity='0';
   setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b);},500);}
-function showErr(m){dismissBootSplash();
-  errBox.style.display='block';errBox.textContent='場景載入問題：'+m;
-  var l=document.getElementById('loading');if(l)l.style.display='none';
-  document.body.classList.remove('loading');document.body.classList.remove('intro');}
-window.addEventListener('error',function(e){showErr(e.message||'未知錯誤');});
+var errTimer=null;
+function hideErr(){
+  if(errTimer){clearTimeout(errTimer);errTimer=null;}
+  errBox.style.display='none';
+}
+function showErr(m){
+  /* Only a failure before the scene finishes loading is fatal.
+     Once the game is running, one runtime hiccup must not plaster
+     a permanent 「場景載入問題」 banner over play — nor strip the
+     intro/loading classes, which resurrects the start card over
+     the scene. Mid-game errors show briefly, can be tapped away,
+     and the game keeps running. */
+  var fatal=(typeof introLoadedFlag==='undefined'||!introLoadedFlag);
+  dismissBootSplash();
+  errBox.style.display='block';
+  errBox.textContent=fatal?('場景載入問題：'+m)
+    :('畫面小狀況，已自動略過（點一下關閉）：'+m);
+  if(errTimer){clearTimeout(errTimer);errTimer=null;}
+  if(fatal){
+    var l=document.getElementById('loading');if(l)l.style.display='none';
+    document.body.classList.remove('loading');document.body.classList.remove('intro');
+  }else{
+    errTimer=setTimeout(hideErr,6000);
+  }
+}
+errBox.addEventListener('click',hideErr);
+window.addEventListener('error',function(e){
+  var msg=e&&e.message?e.message:'';
+  /* resource-load noise and the benign ResizeObserver loop
+     warning are not scene failures; never banner them */
+  if(!msg||/ResizeObserver loop/.test(msg))return;
+  showErr(msg);
+});
 if(!window.THREE){showErr('3D 引擎未載入');return;}
 
 /* The scene is heavy (townhouse rows, leaf instancing, temple, levee),
@@ -8160,6 +8269,7 @@ function openTalk(npc){
 }
 function closeTalk(){
   talkingNpc=null;npcDialog.classList.remove('open');
+  if(typeof vrQuestArmed!=='undefined')vrQuestArmed=null;
 }
 function advanceTalk(){
   if(!talkingNpc)return;
@@ -8189,11 +8299,12 @@ function npcTap(clientX,clientY){
   return true;
 }
 function npcPose(arm,target,dt){
+  if(!arm||!arm.cur||!arm.sh||!arm.el||!target)return;
   var k=Math.min(1,dt*7);
-  arm.cur.shx+=(target.shx-arm.cur.shx)*k;
-  arm.cur.shz+=(target.shz-arm.cur.shz)*k;
-  arm.cur.elx+=(target.elx-arm.cur.elx)*k;
-  arm.cur.elz+=(target.elz-arm.cur.elz)*k;
+  arm.cur.shx+=((target.shx||0)-arm.cur.shx)*k;
+  arm.cur.shz+=((target.shz||0)-arm.cur.shz)*k;
+  arm.cur.elx+=((target.elx||0)-arm.cur.elx)*k;
+  arm.cur.elz+=((target.elz||0)-arm.cur.elz)*k;
   arm.sh.rotation.x=arm.cur.shx;arm.sh.rotation.z=arm.cur.shz;
   arm.el.rotation.x=arm.cur.elx;arm.el.rotation.z=arm.cur.elz;
 }
@@ -8202,10 +8313,17 @@ var NPC_POSES={
   grey:{l:{shx:0.55,shz:-0.20,elx:0.55,elz:1.30},r:{shx:0.62,shz:0.20,elx:0.55,elz:-1.30}},
   blonde:{l:{shx:0.05,shz:-0.22,elx:0.18,elz:0.10},r:{shx:0.05,shz:0.20,elx:0.22,elz:-0.12}}};
 var NPC_WAVE={shx:0,shz:2.45,elx:0,elz:0.35};
+/* neutral standing pose used whenever a guide's pose entry (or
+   either arm of it) is missing, so pose.l / pose.r can never be
+   read off undefined mid-game */
+var NPC_POSE_FALLBACK={
+  l:{shx:0.05,shz:-0.22,elx:0.18,elz:0.10},
+  r:{shx:0.05,shz:0.20,elx:0.22,elz:-0.12}};
 var npcTalkShown='';
 function updateNpcs(dt,t){
   nearNpc=null;
   npcs.forEach(function(npc){
+    if(!npc||!npc.def||!npc.group||!npc.fig)return;
     var def=npc.def;
     var dx=pos.x-def.x,dz=pos.y-def.z;
     npc.dist=Math.hypot(dx,dz);
@@ -8235,14 +8353,18 @@ function updateNpcs(dt,t){
     var waving=talkingNpc===npc||npc.dist<9||
       (!npcReduced&&((t+npc.phase*1.7)%9)<2.2);
     var waveElbow=npcReduced?0.35:0.35+Math.sin(t*6+npc.phase)*0.45;
-    var pose=NPC_POSES[def.kind]||NPC_POSES.blonde;
-    var poseL=pose.l,poseR=pose.r;
+    var pose=(NPC_POSES&&def.kind&&NPC_POSES[def.kind])||
+      (NPC_POSES&&NPC_POSES.blonde)||NPC_POSE_FALLBACK;
+    var poseL=pose.l||NPC_POSE_FALLBACK.l;
+    var poseR=pose.r||NPC_POSE_FALLBACK.r;
     if(waving){NPC_WAVE.elz=waveElbow;poseR=NPC_WAVE;}
     npcPose(npc.fig.armL,poseL,dt);
     npcPose(npc.fig.armR,poseR,dt);
   });
   if(talkingNpc&&talkingNpc.dist>11)closeTalk(); /* walked away mid-chat */
-  var talkTxt=(nearNpc&&!talkingNpc)?'和'+nearNpc.def.name+'說話（E）':'';
+  var talkTxt=(nearNpc&&!talkingNpc)?'和'+nearNpc.def.name+'說話（E）'
+    :((typeof nearAi!=='undefined'&&nearAi&&aiMode!=='follow'&&
+       !talkingNpc&&!aiPanelOpen)?'問 AI 導覽員小湖（E）':'');
   if(talkTxt!==npcTalkShown){
     npcTalkShown=talkTxt;
     if(talkTxt){npcTalkBtn.textContent=talkTxt;npcTalkBtn.style.display='block';}
@@ -8510,14 +8632,7 @@ function updateAiGuide(dt,t){
   var rp=npcReduced?1:1+Math.sin(t*2.8)*0.09;
   aiRing.scale.set(rp,rp,1);
   aiRing.material.opacity=aiDist<16?0.95:0.6;
-  /* walk-up prompt, unless a human guide is closer (not while
-     following, or the button would never leave the screen) */
-  if(nearAi&&aiMode!=='follow'&&!nearNpc&&!talkingNpc&&!aiPanelOpen&&
-     npcTalkShown!=='問 AI 導覽員小湖（E）'){
-    npcTalkShown='問 AI 導覽員小湖（E）';
-    npcTalkBtn.textContent=npcTalkShown;
-    npcTalkBtn.style.display='block';
-  }
+  /* walk-up prompt is arbitrated in updateNpcs (one writer, no flicker) */
   if(typeof aiSpeech!=='undefined'&&aiSpeech&&aiSpeech.sprite.visible){
     aiSpeech.sprite.position.set(aiGroup.position.x,
       aiGroup.position.y+4.7,aiGroup.position.z);
@@ -9584,7 +9699,13 @@ function setPhotoStage(i){
   questPanelShow(questDef('photo'),
     '第 '+(i+1)+'/2 張 '+dotsHtml(i,2)+' '+PHOTO_STAGES[i].panel);
 }
+function tinyTeleportBlock(){
+  if(!tinyMode)return false;
+  showToast('你現在變小了，先收集星星，或按上方任務面板「放棄」變回來，再去別的地方');
+  return true;
+}
 function cleanupQuest(id){
+  if(id==='tiny')document.body.classList.remove('tiny');
   if(id==='photo'){
     photoFrame.classList.remove('open','ready');
     shutterBtn.classList.remove('open','ready');
@@ -9601,6 +9722,9 @@ function cleanupQuest(id){
   }
 }
 function startQuest(id){
+  if(finaleActive||finaleSettle)return;
+  if(driving)exitVehicle();
+  closeAllPanels(null);
   if(questState.active&&questState.active!==id)cleanupQuest(questState.active);
   questState.active=id;questState.since=performance.now();questState.hinted=false;
   var def=questDef(id);
@@ -9616,6 +9740,7 @@ function startQuest(id){
     showToast('小綠：三封信都有人在等——先老街阿珠姨的孫子、再橋頭阿海伯的老伴、最後花海小芬的媽媽。看上方任務面板，走到發光信箱旁就好！');
   }else if(id==='tiny'){
     questState.tinyIdx=0;tinyMode=true;
+    document.body.classList.add('tiny');
     tinyStars.forEach(function(s,i){
       s.star.visible=true;s.ring.material.emissive.setHex(0xffb020);
       s.star.material.opacity=i===0?1:0.45;
@@ -9640,7 +9765,8 @@ function completeQuest(id){
   questState.done[id]=true;
   questState.active=null;questPanelHide();
   if(id==='tiny'){
-    tinyMode=false;
+    tinyMode=false;document.body.classList.remove('tiny');
+    pos.set(44,164.5);yaw=1.9;pitch=-0.03;faceYaw=yaw;
     questTone(523,0.4,0,0.12);questTone(784,0.4,0.12,0.12);questTone(1046,0.6,0.24,0.13);
   }
   questFanfare();
@@ -9654,7 +9780,10 @@ function completeQuest(id){
   var leftTasks=lampRemainingTasks();
   showToast((lampMsg||'這一區的燈還亮著')+
     (leftTasks.length?'，還差：'+leftTasks.join('、'):''));
-  setTimeout(function(){
+  setTimeout(function(){(function showRevealCard(tries){
+    if((questState.active||finaleActive||finaleSettle)&&tries<6){
+      setTimeout(function(){showRevealCard(tries+1);},1400);return;
+    }
     /* restore the card if the build-site card borrowed it */
     document.getElementById('revealHead').innerHTML=
       '你剛剛做的，其實就是<br>建築師在想的事情。';
@@ -9678,7 +9807,7 @@ function completeQuest(id){
     revealAllEl.style.display='block';
     revealCard.dataset.quest=id;
     revealCard.classList.add('open');
-  },id==='photo'?750:650);
+  })(0);},id==='photo'?750:650);
 }
 function takePhoto(){
   shutterSound();
@@ -9861,7 +9990,7 @@ document.getElementById('finaleList').innerHTML=FINALE_ROWS.map(function(d){
 function finaleCaptionSet(text){
   if(finaleCaptionEl.textContent!==text)finaleCaptionEl.textContent=text;
   finaleCaptionEl.classList.add('show');
-  if(window.__vrToast)window.__vrToast(text,3600);
+  if(window.__vrToast)window.__vrToast(text+'（Y／B 選單可跳過）',3600);
 }
 /* finale sounds, synthesised like the quest chimes */
 function finaleTone(f0,f1,dur,type,vol,delay){
@@ -10262,7 +10391,7 @@ function startFinale(force){
   housePose=null;
   tinyMode=false;closeTalk();questPanelHide();
   revealCard.classList.remove('open');
-  document.getElementById('mapPanel').classList.remove('open');
+  if(window.__hudongCloseMap)window.__hudongCloseMap();
   finaleCard.classList.remove('open');
   document.body.classList.remove('finale-settle');
   /* teleport to the plaza beside 金金, facing medallion + statue */
@@ -11252,6 +11381,7 @@ function resetMyHouse(){
   houseBtnEl.style.display='none';
 }
 function goToMyHouse(){
+  if(tinyTeleportBlock())return;
   start();
   if(driving)resetVehicles();
   housePose=null;houseFloorH=0.35;
@@ -13366,11 +13496,12 @@ function vrUiDrawBg(title,body){
   g.fillStyle='#274b3a';
   g.font='900 54px "Noto Sans TC","PingFang TC",sans-serif';
   g.fillText(title||'',512,72);
-  g.font='700 35px "Noto Sans TC","PingFang TC",sans-serif';
+  g.font='700 33px "Noto Sans TC","PingFang TC",sans-serif';
   g.fillStyle='#5f5138';
-  var lines=vrUiWrap(g,body||'',920).slice(0,5);
-  lines.forEach(function(ln,i){g.fillText(ln,512,150+i*48);});
+  var lines=vrUiWrap(g,body||'',920).slice(0,6);
+  lines.forEach(function(ln,i){g.fillText(ln,512,146+i*44);});
   vrUiBgTex.needsUpdate=true;
+  return lines.length;
 }
 function vrUiButtonMesh(label,primary){
   var c=document.createElement('canvas');c.width=512;c.height=116;
@@ -13380,7 +13511,11 @@ function vrUiButtonMesh(label,primary){
   if(g.roundRect)g.roundRect(6,6,500,104,52);else g.rect(6,6,500,104);
   g.fill();g.strokeStyle=primary?'#fff3d6':'#d97f26';g.lineWidth=5;g.stroke();
   g.fillStyle=primary?'#ffffff':'#274b3a';
-  g.font='900 44px "Noto Sans TC","PingFang TC",sans-serif';
+  var fs=44;
+  g.font='900 '+fs+'px "Noto Sans TC","PingFang TC",sans-serif';
+  while(fs>26&&g.measureText(label).width>452){
+    fs-=3;g.font='900 '+fs+'px "Noto Sans TC","PingFang TC",sans-serif';
+  }
   g.textAlign='center';g.textBaseline='middle';
   g.fillText(label,256,60);
   var tex=new THREE.CanvasTexture(c);
@@ -13411,18 +13546,26 @@ function vrUiAnchor(dist,heightOff){
 function showVrUi(kind,title,body,buttons,anchor){
   vrUiKind=kind;vrUiOpen=true;vrUiHover=null;
   aiPanelOpen=(kind==='ai'); /* 小湖 waves / orb glows while chatting */
-  vrUiDrawBg(title,body);
+  var bodyLines=vrUiDrawBg(title,body)||0;
   vrUiButtons.forEach(function(b){
     vrUiGroup.remove(b);
     var i=vrHits.indexOf(b);if(i>=0)vrHits.splice(i,1);
   });
   vrUiButtons=[];
   var cols=buttons.length<=2?1:3;
+  var rows=Math.ceil(buttons.length/cols);
+  /* grow the card downward so the last button row (main menu has
+     11-13 buttons = 4-5 rows) never hangs below the background */
+  var btnTop=bodyLines>4?-0.20:-0.10;
+  var needBottom=btnTop-(rows-1)*0.175-0.10;
+  var extra=Math.max(0,-0.695-needBottom);
+  vrUiBg.scale.y=(1.39+extra)/1.39;
+  vrUiBg.position.y=-extra/2;
   buttons.forEach(function(btn,i){
     var m=vrUiButtonMesh(btn.label,btn.primary);
     var col=cols===1?0:(i%3),row=Math.floor(i/cols);
     m.position.set(cols===1?0:(col-1)*0.575,
-      -0.10-row*0.175,0.012);
+      btnTop-row*0.175,0.012);
     if(cols===1)m.scale.set(1.35,1.15,1);
     else m.scale.set(0.68,0.88,1);
     m.userData.vr={type:'ui',label:btn.label,action:btn.action};
@@ -13489,7 +13632,7 @@ function vrHudRefresh(){
     line2='拍照 '+(questState.photoStage+1)+'/2：'+
       names[0]+(questState.photoLit[0]?' ★':' ○')+'　'+
       names[1]+(questState.photoLit[1]?' ★':' ○')+
-      (questState.photoReady?'　按扳機拍照！':'');
+      (questState.photoReady?'　扳機拍照・握把傳送':'');
   }else if(questState.active){
     var qt=document.getElementById('questTitle');
     var qs=document.getElementById('questSub');
@@ -13517,7 +13660,7 @@ function vrHudRefresh(){
      progress shows for a few seconds after it changes, then fades
      away — Y／B brings the menu back any time. */
   var vrBusy=!!(performance.now()<vrToastUntil||driving||
-    questState.active||introPhase!=='done');
+    questState.active||introPhase!=='done'||finaleActive||finaleSettle);
   if(vrBusy){vrHudIdleKey='';vrHud.visible=true;}
   else{
     var idleKey=line1+'|'+line2;
@@ -13541,6 +13684,7 @@ function vrGamepadFor(st,i){
   return sources[i]&&sources[i].gamepad;
 }
 function vrSpotGo(x,z,faceYawTo,name){
+  if(tinyTeleportBlock()){hideVrUi();return;}
   if(driving)exitVehicle();
   housePose=null;pos.set(x,z);yaw=faceYawTo;pitch=-0.03;faceYaw=yaw;
   vrFade=1;hideVrUi();
@@ -13583,7 +13727,7 @@ function vrMenuButtons(page){
     {label:'拖太陽看光影',action:function(){
       vrSpotGo(-112.5,72.5,1.35,'西湖溪畔堤坡');
       showToast('雷射指向太陽按住扳機，拖動改光影');}},
-    {label:nightOn?'夜晚模式：開（點我回到白天）':'夜晚模式：關（點我看夜晚）',
+    {label:nightOn?'回到白天':'看夜晚湖東',
       action:function(){setNight(!nightOn);showVrMenu('main');}},
     {label:'開車遊覽',action:function(){
       hideVrUi();enterVehicle('car');setView('first',false);}},
@@ -13720,7 +13864,9 @@ function vrUiFrame(dt){
     if(menuBtn&&!st.menuHeld){
       st.menuHeld=true;
       if(vrUiOpen&&vrUiKind==='menu')hideVrUi();
-      else if(!finaleSettle)showVrMenu('main');
+      else if(finaleSettle||revealCard.classList.contains('open'))
+        showToast('先點面板上的按鈕繼續，選單等一下再開');
+      else showVrMenu('main');
     }else if(!menuBtn)st.menuHeld=false;
     if(driving&&gp.axes&&gp.axes.length>=2){
       var ax=gp.axes.length>=4?gp.axes[2]:gp.axes[0];
@@ -13795,6 +13941,10 @@ function vrActivate(vr){
       vrQuestArmed=null;closeTalk();
       var def=QUEST_DEFS[npcs.indexOf(npc)];
       if(def&&questState.active!==def.id)startQuest(def.id);
+      else if(def){
+        showToast('任務進行中：'+def.title+'，看視野下方提示');
+        vrShowSpeech(npc,'任務進行中，加油！','看視野下方的提示');
+      }
       return;
     }
     if(talkingNpc!==npc){openTalk(npc);}
@@ -13967,9 +14117,6 @@ for(var vri=0;vri<2;vri++)(function(idx){
       else questTone(392,0.18,0,0.07); /* horn */
       return;
     }
-    if(!grabOnly&&questState.active==='photo'&&questState.photoReady){
-      takePhoto();return;
-    }
     start();
     /* squeeze while holding a room module rotates it instead of
        grabbing something else */
@@ -14000,7 +14147,10 @@ for(var vri=0;vri<2;vri++)(function(idx){
       return;
     }
     if(vrSunRay(r.o,r.d)){st.mode='grabSun';return;}
-    if(!grabOnly)st.mode='teleport';
+    if(!grabOnly&&questState.active==='photo'&&questState.photoReady){
+      takePhoto();return;
+    }
+    st.mode='teleport'; /* squeeze-hold teleports too (photo-ready escape) */
   }
   function release(fromSqueeze){
     var via=fromSqueeze?'squeeze':'select';
@@ -14245,6 +14395,7 @@ document.getElementById('sunPill').addEventListener('click',function(){
   start();togglePanel(sunPanelEl);
 });
 document.getElementById('blockPill').addEventListener('click',function(){
+  if(tinyTeleportBlock())return;
   start();
   if(blockPanelEl.classList.contains('open')){
     setPanelOpen(blockPanelEl,false);return;
@@ -14257,10 +14408,14 @@ document.getElementById('blockPill').addEventListener('click',function(){
   updateBlockPanel();
   showToast('疊積木涼亭在媽祖廣場：拖曳發光積木照藍圖疊，疊好堤坡就亮燈');
 });
-if(sunSliderEl)sunSliderEl.addEventListener('input',function(){
-  start();applySunTime(sunSliderEl.value/1000);
-});
+if(sunSliderEl){
+  sunSliderEl.addEventListener('input',function(){
+    start();applySunTime(sunSliderEl.value/1000);
+  });
+  sunSliderEl.addEventListener('change',function(){sunSliderEl.blur();});
+}
 document.getElementById('sunGoBtn').addEventListener('click',function(){
+  if(tinyTeleportBlock())return;
   start();if(driving)resetVehicles();housePose=null;
   pos.set(-112.5,72.5);yaw=1.35;pitch=0.02;faceYaw=yaw;
   setPanelOpen(sunPanelEl,false); /* clear the view of the bench */
@@ -14270,6 +14425,7 @@ document.getElementById('blockResetBtn').addEventListener('click',function(){
   resetBlocks();showToast('積木重新排好了，再疊一次小涼亭');
 });
 document.getElementById('buildPill').addEventListener('click',function(){
+  if(tinyTeleportBlock())return;
   start();
   /* panel open (wherever you wandered to): the pill collapses it instead
      of teleporting you back — this was the stuck-window bug */
@@ -14361,6 +14517,7 @@ function aiStepsRun(){
   });
 }
 function aiTeleport(dest){
+  if(tinyTeleportBlock())return false;
   start();
   if(renderer.xr.isPresenting)vrFade=1;
   if(driving)resetVehicles();
@@ -14370,11 +14527,12 @@ function aiTeleport(dest){
                :(dest.yaw!=null?dest.yaw:yaw);
   pitch=-0.03;faceYaw=yaw;
   setAiMarker(dest.tx,dest.tz,dest.name);
+  return true;
 }
 function aiGoAction(dest,label){
   return {label:label||('帶我去'+dest.name),primary:true,fn:function(){
+    if(!aiTeleport(dest))return; /* tiny: panel stays open with the hint */
     setPanelOpen(aiPanelEl,false);
-    aiTeleport(dest);
     showToast('小湖帶你到'+dest.name+'：跟著金色光柱走就對了');
   }};
 }
@@ -14642,6 +14800,7 @@ function aiVrGoLabel(dest,goLabel){
   return dest.name.length>7?'帶我去那裡':'帶我去'+dest.name;
 }
 function aiVrGo(dest){
+  if(tinyMode){hideVrUi();tinyTeleportBlock();return;}
   hideVrUi();
   aiTeleport(dest);          /* also plants the golden beacon */
   summonAiGuide(true);       /* 小湖 arrives beside the player */
@@ -14824,6 +14983,9 @@ renderer.xr.addEventListener('sessionstart',function(){
   document.body.classList.add('in-vr');
   setView('first',false);
   closeAllPanels(null);
+  closeTalk();
+  if(window.__hudongCloseMap)window.__hudongCloseMap();
+  if(typeof clearStuckInput==='function')clearStuckInput();
   if(introPhase!=='done'){
     vrIntroKey='';vrIntroPanel();
     showToast('VR 開場：熱氣球俯瞰湖東，載入完成後雷射按「進入湖東」');
@@ -14853,12 +15015,18 @@ renderer.xr.addEventListener('sessionend',function(){
   gazeReticle.visible=false;gazeLabel.sprite.visible=false;gazeHold=null;
   hideVrUi();vrHud.visible=false;
   vrDrive.throttle=0;vrDrive.brake=0;vrDrive.steer=0;
+  vrQuestArmed=null;
+  if(typeof clearStuckInput==='function')clearStuckInput();
   rig.scale.setScalar(1);
   /* back to where you were before putting the headset on — unless
      the opening was finished inside VR, then land at the plaza */
   if(vrSnapshot){
     if(driving&&!vrSnapshot.driving)exitVehicle();
-    if(vrSnapshot.introDone||introPhase!=='done'){
+    if(questState.active||tinyMode){
+      /* mid-quest in the headset: stay where the quest left you
+         instead of snapping back to the pre-VR spot */
+      setView('third',false);
+    }else if(vrSnapshot.introDone||introPhase!=='done'){
       pos.set(vrSnapshot.x,vrSnapshot.z);
       yaw=vrSnapshot.yaw;pitch=vrSnapshot.pitch;faceYaw=yaw;
       setView(vrSnapshot.view,false);
@@ -14867,7 +15035,7 @@ renderer.xr.addEventListener('sessionend',function(){
     }
     vrSnapshot=null;
   }
-  showToast('已退出 VR，回到原來的位置');
+  showToast(questState.active?'已退出 VR，任務繼續進行':'已退出 VR，回到原來的位置');
 });
 
 /* ----- per-frame update ----- */
@@ -15029,12 +15197,16 @@ function updateVRInteractions(dt,t){
       st.grabDist=Math.max(2.5,Math.min(27,st.grabDist-ay*dt*9));
     }else if(st.mode==='grabSun'){
       if(Math.abs(ax)>0.18)applySunTime(sunT+ax*dt*0.16);
-    }else if(st.mode!=='teleport'&&Math.abs(ax)>0.72&&st.snapArmed!==false&&
+    }else if(!st.mode&&Math.abs(ax)>0.72&&st.snapArmed!==false&&
              vrSnapCool<=0&&!driving&&introPhase==='done'&&
              !finaleActive&&!finaleSettle){
       yaw-=Math.sign(ax)*Math.PI/6;faceYaw=yaw;
       vrFade=Math.max(vrFade,0.55);st.snapArmed=false;vrSnapCool=0.4;
       questTone(440,0.12,0,0.05);
+      if(vrUiOpen&&vrUiKind!=='intro'){
+        rig.rotation.y=yaw;rig.updateMatrixWorld(true);
+        vrUiAnchor(2.35,-0.08);
+      }
     }
     if(Math.abs(ax)<0.3)st.snapArmed=true;
   });
@@ -15140,8 +15312,13 @@ function updateVRInteractions(dt,t){
       }
     }
     var key='',label='';
-    if(introPhase==='done'&&!driving&&questState.active==='photo'&&
-       questState.photoReady&&!(hit&&hit.object.userData.vr.type==='ui')){
+    if(introPhase==='done'&&driving&&cd.y<-0.78){
+      key='exitCar';label='停留一下，下車';
+    }else if(introPhase==='done'&&!gazeHold&&cd.y>0.72&&!sunHitNow&&
+             !(hit&&hit.object.userData.vr.type==='ui')){
+      key='menu';label=vrUiOpen?'停留一下，關閉選單':'抬頭停留，開選單';
+    }else if(introPhase==='done'&&!driving&&questState.active==='photo'&&
+       questState.photoReady&&!hit){
       key='shutter';label='停留一下，喀嚓拍照！';
     }else if(gazeHold){
       if(gazeHold.type==='block'&&groundPt&&
@@ -15171,7 +15348,14 @@ function updateVRInteractions(dt,t){
       gazeReticle.material.color.setHex(0xffc93c);
       if(gazeDwell>=need){
         gazeDwell=0;gazeKey='';
-        if(key==='shutter'){takePhoto();}
+        if(key==='exitCar'){exitVehicle();setView('first',false);}
+        else if(key==='menu'){
+          if(vrUiOpen&&vrUiKind==='menu')hideVrUi();
+          else if(finaleSettle||revealCard.classList.contains('open'))
+            showToast('先看著面板按鈕停留繼續，選單等一下再開');
+          else showVrMenu('main');
+        }
+        else if(key==='shutter'){takePhoto();}
         else if(key==='drop'&&gazeHold){releaseBlock(gazeHold.block);gazeHold=null;}
         else if(key==='dropModule'&&gazeHold){
           releaseModule(gazeHold.module);gazeHold=null;}
@@ -15274,6 +15458,9 @@ var HELP_DRIVE='<b>W／↑</b> 油門　<b>S／↓</b> 煞車・倒車　<b>A D�
 var HELP_SURREY='<b>W／↑</b> 踩踏前進　<b>S／↓</b> 煞車・倒車　<b>A D／← →</b> 轉向<br><b>拖曳</b> 看四周　<b>V</b> 騎乘座／車後視角　<b>F</b> 下車　<b>R</b> 回廣場';
 function enterVehicle(kind){
   if(tinyMode){showToast('你現在太小了，開不了車，先收集星星變回來吧');return;}
+  if(finaleActive||finaleSettle)return;
+  closeTalk();hideAiWelcome();
+  if(typeof closeAllPanels==='function')closeAllPanels(vrHelpEl);
   standUp();
   start();
   driving=true;drivingVehicle=kind;vehSpeed=0;vehSteer=0;vehPitch=0;vehRoll=0;
@@ -15350,11 +15537,13 @@ enterCarBtn.addEventListener('click',function(){enterVehicle(promptVehicle);});
   el.addEventListener('contextmenu',function(e){e.preventDefault();});
 });
 document.getElementById('resetBtn').addEventListener('click',function(){
+  if(tinyTeleportBlock())return;
   start();standUp();resetVehicles();
   pos.set(START.x,START.z);yaw=initialYaw;pitch=-0.04;faceYaw=initialYaw;
   showToast('已回到媽祖廣場，小汽車與遊園車也回到停車位');
 });
 document.getElementById('leveeBtn').addEventListener('click',function(){
+  if(tinyTeleportBlock())return;
   /* standing in the middle of the crest lookout platform (deck centre
      on the trail axis, clear of bench, panel and rails), facing
      north-west over the sparkling river toward Feilong Bridge; the
@@ -15363,42 +15552,49 @@ document.getElementById('leveeBtn').addEventListener('click',function(){
   showToast('已到西湖溪畔堤坡瞭望平台：前方波光河面，沿堤頂步道往北就到飛龍大橋');
 });
 document.getElementById('feilongBtn').addEventListener('click',function(){
+  if(tinyTeleportBlock())return;
   /* east bridgehead on the south shoulder, looking west along the
      deck over the river to the west fields, levee opening behind */
   start();housePose=null;pos.set(-126,39.9);yaw=1.42;pitch=-0.02;faceYaw=yaw;
   showToast('已到飛龍大橋：橋下西湖溪從橋墩間流過，往西接田野路、往東回河岸街道與老街');
 });
 document.getElementById('coupleBtn').addEventListener('click',function(){
+  if(tinyTeleportBlock())return;
   /* on the south road east of the trees, facing west so both chinaberry
      crowns and the wooden sign are in view across the asphalt */
   start();housePose=null;pos.set(86,152);yaw=1.62;pitch=0.0;faceYaw=yaw;
   showToast('已到西湖夫妻樹：兩棵苦楝隔著南側道路相望，木牌旁的阿樹可以說話');
 });
 document.getElementById('flowerBtn').addEventListener('click',function(){
+  if(tinyTeleportBlock())return;
   /* on the path through the cosmos field, looking north-west across the
      blooms toward the canal, statue and settlement */
   start();housePose=null;pos.set(138.6,97);yaw=0.62;pitch=-0.05;faceYaw=yaw;
   showToast('已到波斯菊花海：沿花間小徑走，近看粉紅、紫紅與白色波斯菊');
 });
 document.getElementById('ohanaBtn').addEventListener('click',function(){
+  if(tinyTeleportBlock())return;
   /* on the east main road shoulder west of the park, looking east
      along the dot-tile entrance path under the umbrella sea */
   start();housePose=null;pos.set(155.5,OHANA.cz);yaw=-Math.PI/2;pitch=0.02;faceYaw=yaw;
   showToast('已到噢哈娜咖啡屋：沿圓點步道走進傘海');
 });
 document.getElementById('visitorBtn').addEventListener('click',function(){
+  if(tinyTeleportBlock())return;
   /* on the footpath west of the forecourt, looking east at the rounded
      front, gold lettering and red sign, levee behind you */
   start();housePose=null;pos.set(-99,-1);yaw=-Math.PI/2;pitch=0.03;faceYaw=yaw;
   showToast('已到遊客服務中心：入口北側的小綠可以說話，前廣場南側有遊園車按 F 上車');
 });
 document.getElementById('gymBtn').addEventListener('click',function(){
+  if(tinyTeleportBlock())return;
   /* on the riverside road west of the plaza, looking east at the sloped
      roof-wall, white lettering and gable volumes, levee behind you */
   start();housePose=null;pos.set(-115,78);yaw=-Math.PI/2;pitch=0.05;faceYaw=yaw;
   showToast('已到西湖鄉立體育館：正面朝河堤，廣場連河岸路，南側有停車格');
 });
 document.getElementById('riverStreetBtn').addEventListener('click',function(){
+  if(tinyTeleportBlock())return;
   /* on the levee crest trail exactly on the street axis, looking east:
      street mouth, west-facing corner shops and blade signs between the
      visitor centre (left) and the gymnasium (right) */
@@ -15406,6 +15602,7 @@ document.getElementById('riverStreetBtn').addEventListener('click',function(){
   showToast('已到河岸街道：店面與服務中心齊平，街口往西過飛龍大橋、往東連到老街');
 });
 document.getElementById('streetBtn').addEventListener('click',function(){
+  if(tinyTeleportBlock())return;
   /* on the main cross lane of the 弄區 grid, looking east between
      the four-house units: shopfronts face this lane on both sides */
   start();housePose=null;pos.set(17,74);yaw=-Math.PI/2;pitch=0.03;faceYaw=yaw;
@@ -15450,11 +15647,16 @@ addEventListener('keydown',function(e){
   if(introPhase!=='done'){
     if(e.code==='Escape')introSkip();
     else if(e.code==='Space'||e.code==='Enter'){
+      /* a focused button (進入 VR / 跳過開場 / 進入湖東) keeps its
+         native Space/Enter activation instead of also skipping */
+      if(e.target&&(e.target.tagName==='BUTTON'||e.target.tagName==='A'))return;
       e.preventDefault();
       if(introEnterReady)introEnter();else introSkip();
     }
     return;
   }
+  if((e.code==='Space'||e.code==='Enter')&&e.target&&
+     (e.target.tagName==='BUTTON'||e.target.tagName==='A'))return;
   if(finaleActive){if(e.code==='Escape')endFinale(true);return;}
   if(finaleSettle)return; /* settlement card owns the input */
   if(e.repeat){keys[e.code]=true;return;}
@@ -15469,10 +15671,15 @@ addEventListener('keydown',function(e){
   if(e.code==='KeyE'&&!driving){
     if(talkingNpc){advanceTalk();return;}
     if(nearNpc){openTalk(nearNpc);return;}
-    if(nearAi){openAiPanel();return;}
+    if(nearAi&&aiMode!=='follow'){openAiPanel();return;}
     if(nearHouseItem){doHouseInteract();return;}
+    var dCarE=Math.hypot(pos.x-carPos.x,pos.y-carPos.y);
+    var dSurreyE=Math.hypot(pos.x-surreyPos.x,pos.y-surreyPos.y);
+    if(Math.min(dCarE,dSurreyE)<9)
+      enterVehicle(dSurreyE<dCarE?'surrey':'car');
+    return; /* E is talk/interact; the car hint belongs to F */
   }
-  if(e.code==='KeyF'||e.code==='KeyE'){
+  if(e.code==='KeyF'){
     if(driving)exitVehicle();
     else{
       var dCar=Math.hypot(pos.x-carPos.x,pos.y-carPos.y);
@@ -15481,12 +15688,24 @@ addEventListener('keydown',function(e){
       else showToast('小汽車在媽祖廣場南側停車格、遊園車在遊客中心前廣場，或按右下按鈕直接上車');
     }
   }
-  if(e.code==='KeyR'){standUp();resetVehicles();pos.set(START.x,START.z);yaw=initialYaw;pitch=-0.04;faceYaw=initialYaw;}
+  if(e.code==='KeyR'){if(tinyTeleportBlock())return;standUp();resetVehicles();pos.set(START.x,START.z);yaw=initialYaw;pitch=-0.04;faceYaw=initialYaw;}
   if(e.code==='KeyQ')rotateBuildSelection();
   if(e.code==='KeyN')setNight(!nightOn);
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code)>=0)e.preventDefault();
 });
 addEventListener('keyup',function(e){keys[e.code]=false;});
+function clearStuckInput(){
+  keys={};joyVec.x=0;joyVec.y=0;pedalGas=false;pedalBrake=false;
+  lookPointer=null;
+  var k=document.getElementById('joyKnob');
+  if(k)k.style.transform='translate(0,0)';
+  ['gasPedal','brakePedal'].forEach(function(id){
+    var el=document.getElementById(id);if(el)el.classList.remove('on');});
+}
+addEventListener('blur',clearStuckInput);
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)clearStuckInput();
+});
 
 /* drag to look (mouse + touch), joystick separate */
 var lookPointer=null,lastLX=0,lastLY=0,downLX=0,downLY=0,downAt=0;
@@ -15552,16 +15771,23 @@ joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',jo
 var vrBtn=document.getElementById('vrBtn');
 var vrEnterBtn=document.getElementById('vrEnterBtn');
 var introVrBtn=document.getElementById('introVrBtn');
+var vrSupported=null;
 function vrSetEnterLabels(text){
   vrEnterBtn.textContent=text;
-  if(introVrBtn)introVrBtn.textContent=text;
+  if(introVrBtn){
+    introVrBtn.textContent=text;
+    introVrBtn.classList.toggle('unsupported',vrSupported===false);
+  }
+}
+function vrIdleLabel(){
+  vrSetEnterLabels(vrSupported===false?'此裝置不支援 VR':'進入 VR');
 }
 if(navigator.xr&&navigator.xr.isSessionSupported){
   navigator.xr.isSessionSupported('immersive-vr').then(function(ok){
-    vrSetEnterLabels(ok?'進入 VR':'此裝置不支援 VR');
-  }).catch(function(){vrSetEnterLabels('此裝置不支援 VR');});
+    vrSupported=!!ok;vrIdleLabel();
+  }).catch(function(){vrSupported=false;vrIdleLabel();});
 }else{
-  vrSetEnterLabels('此裝置不支援 VR');
+  vrSupported=false;vrIdleLabel();
 }
 vrBtn.addEventListener('click',function(){
   start();togglePanel(vrHelpEl);
@@ -15596,9 +15822,9 @@ function enterVR(){
       return renderer.xr.setSession(session);
     });
   }).then(function(){
-    vrEntering=false;vrSetEnterLabels('進入 VR');
+    vrEntering=false;vrIdleLabel();
   }).catch(function(){
-    vrEntering=false;vrSetEnterLabels('進入 VR');
+    vrEntering=false;vrIdleLabel();
     showToast('無法進入 VR，請確認已連接 Meta Quest 並允許權限');
   });
 }
@@ -16561,11 +16787,22 @@ function step(){
 }
 /* Start rendering just after the document has loaded, so the HUD and
    start card appear first and shader compilation never blocks loading. */
-var loopStarted=false;
+var loopStarted=false,stepErrStreak=0;
 function startLoop(){
   if(loopStarted)return;loopStarted=true;
   renderer.setAnimationLoop(function(){
-    try{step();}catch(e){showErr(e.message);}
+    try{
+      step();
+      if(stepErrStreak>=90)hideErr(); /* recovered: banner goes away */
+      stepErrStreak=0;
+    }catch(e){
+      /* a single bad frame must not banner the game; only surface
+         it when frames keep failing (~1.5s), and showErr auto-hides
+         it again — play continues either way */
+      stepErrStreak++;
+      if(stepErrStreak===90||stepErrStreak%1800===0)
+        showErr(e&&e.message?e.message:'未知錯誤');
+    }
   });
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(startLoop,0);});
@@ -16694,19 +16931,31 @@ document.addEventListener('keydown',function(e){
   if(e.code==='Escape')closeMap();
   else if(e.code==='KeyM'){if(panel.classList.contains('open'))closeMap();else openMap();}
 });
+var mapHintEl=document.querySelector('#mapHead p'),mapHintOrig=mapHintEl?mapHintEl.textContent:'';
+function mapTeleportBlocked(){
+  if(!document.body.classList.contains('tiny'))return false;
+  if(mapHintEl)mapHintEl.textContent='你現在變小了：先收集星星，或按上方任務面板「放棄」變回來，再傳送。';
+  return true;
+}
 Array.prototype.forEach.call(document.querySelectorAll('.spotBtn'),function(btn){
   btn.addEventListener('click',function(){
+    if(mapTeleportBlocked())return;
     if(btn.id==='resetSpotBtn')document.getElementById('resetBtn').click();
     closeMap();
   });
 });
 Array.prototype.forEach.call(document.querySelectorAll('.pin'),function(pin){
   pin.addEventListener('click',function(){
+    if(mapTeleportBlocked())return;
     var target=document.getElementById(pin.getAttribute('data-target'));
     if(target)target.click();
     closeMap();
   });
 });
+window.__hudongCloseMap=function(){
+  closeMap();
+  if(mapHintEl)mapHintEl.textContent=mapHintOrig;
+};
 })();
 </script>
 <script>
