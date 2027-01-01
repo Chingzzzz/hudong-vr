@@ -506,7 +506,7 @@
   }
   @media (max-width:640px){
     #toast{top:calc(env(safe-area-inset-top,0px) + 248px);max-width:calc(100vw - 24px)}
-    body.questing #toast{top:calc(env(safe-area-inset-top,0px) + 318px)}
+    body.questing #toast{top:calc(env(safe-area-inset-top,0px) + 354px)}
   }
   /* ---------- finale: Mazu opens her eyes ---------- */
   body.finale #topbar,body.finale #minimapWrap,body.finale #buttons,
@@ -1356,10 +1356,9 @@ try{
   if(loseCtx)loseCtx.loseContext();
 }catch(e){softwareGL=false;}
 /* Mobile tier: phones (coarse pointer / small screen / mobile UA) get a
-   capped pixel ratio and drawing-buffer budget, no MSAA, no bloom
-   composer (half-float render targets + bloom are what exhausts phone
-   GPUs here), lighter foliage/flower density and a tighter shadow
-   frustum that follows the player. Landmarks and near detail stay. */
+   capped pixel ratio and drawing-buffer budget, lighter foliage/flower
+   density and a tighter shadow frustum that follows the player.
+   Landmarks and near detail stay. */
 var coarsePointer=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
 var questBrowser=/OculusBrowser|Meta Quest|Quest \d/i.test(navigator.userAgent||'');
 var mobile=coarsePointer||questBrowser||Math.min(innerWidth,innerHeight)<820||
@@ -1368,11 +1367,17 @@ var mobile=coarsePointer||questBrowser||Math.min(innerWidth,innerHeight)<820||
    (512 shadow map, tighter frustum, Lambert materials) while keeping
    the warm glow and shadows the scene is known for */
 var lite=softwareGL||mobile||questBrowser;liteMode=lite;
-var pixelRatioCap=lite?1:1.6;
-var renderer=new THREE.WebGLRenderer({antialias:!lite,powerPreference:mobile?'default':'high-performance'});
+/* Resolution raised back up after the perf pass went too far:
+   phones render at up to 1.5x CSS pixels with MSAA, desktop up to
+   2x (retina-crisp), Quest flat preview 1.25x. Only software
+   renderers stay at 1x. The pixel budget below still guards very
+   large screens, and the frame-time watcher only steps down
+   gently (never below 1x on phones) if a device truly struggles. */
+var pixelRatioCap=softwareGL?1:(questBrowser?1.25:(mobile?1.5:2));
+var renderer=new THREE.WebGLRenderer({antialias:!softwareGL&&!questBrowser,powerPreference:mobile?'default':'high-performance'});
 function applyRenderSize(){
   var pr=Math.min(window.devicePixelRatio||1,pixelRatioCap);
-  var maxPixels=mobile?1100000:7000000;
+  var maxPixels=mobile?2200000:8500000;
   var pixels=innerWidth*innerHeight*pr*pr;
   if(pixels>maxPixels)pr*=Math.sqrt(maxPixels/pixels);
   renderer.setPixelRatio(pr);
@@ -1391,7 +1396,7 @@ renderer.xr.enabled=true;
 window.__hudongXR=renderer.xr; /* loading scheduler checks this */
 try{ /* must be set before the session starts */
   if(renderer.xr.setFramebufferScaleFactor)
-    renderer.xr.setFramebufferScaleFactor(questBrowser?0.8:0.9);
+    renderer.xr.setFramebufferScaleFactor(questBrowser?0.9:1.0);
   if(renderer.xr.setFoveation)renderer.xr.setFoveation(1);
 }catch(e){}
 renderer.domElement.className='gl';
@@ -1445,7 +1450,7 @@ scene.add(sky);
 var sun=new THREE.DirectionalLight(0xffd9a0,3.1);
 sun.position.copy(sunDir).multiplyScalar(320);
 sun.castShadow=true;
-sun.shadow.mapSize.set(lite?512:1024,lite?512:1024);
+sun.shadow.mapSize.set(softwareGL?512:1024,softwareGL?512:1024); /* flat view (incl. phones) gets the sharper 1024 shadow map; XR session still drops to 512 in applyXrQuality */
 var shadowBox=lite?72:165;
 sun.shadow.camera.left=-shadowBox;sun.shadow.camera.right=shadowBox;
 sun.shadow.camera.top=shadowBox;sun.shadow.camera.bottom=-shadowBox;
@@ -1738,7 +1743,7 @@ function makeChibiFigure(){
     m.castShadow=true;m.receiveShadow=true;head.add(m);return m;
   }
   ball(0.60,hairMats[0],0,0.34,0.05,1.08,0.78,0.96,head);          /* crown cap */
-  hairSheet(1.24,1.50,0.20,0.22,hairMats[2],0,-0.12,0.34,0);       /* back fall */
+  hairSheet(1.12,1.50,0.20,0.22,hairMats[0],0,-0.12,0.34,0);       /* back fall */
   [-1,1].forEach(function(side){                                   /* side falls */
     hairSheet(0.82,1.42,0.18,0.20,hairMats[0],side*0.575,-0.16,0,Math.PI/2);
   });
@@ -9683,7 +9688,14 @@ shutterBtn.addEventListener('click',function(){
   if(questState.active==='photo'&&questState.photoReady)takePhoto();
 });
 addEventListener('keydown',function(e){
-  if(e.code==='Space'&&questState.active==='photo'&&questState.photoReady&&!e.repeat){
+  if(e.code!=='Space'||e.repeat)return;
+  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||
+     e.target.tagName==='BUTTON'||e.target.tagName==='A'))return;
+  if(finaleActive||finaleSettle)return;
+  if(document.getElementById('mapPanel').classList.contains('open')||
+     revealCard.classList.contains('open')||
+     document.getElementById('aiWelcome').classList.contains('open'))return;
+  if(questState.active==='photo'&&questState.photoReady){
     e.preventDefault();takePhoto();
   }
 });
@@ -9724,6 +9736,13 @@ function cleanupQuest(id){
 function startQuest(id){
   if(finaleActive||finaleSettle)return;
   if(driving)exitVehicle();
+  revealCard.classList.remove('open');
+  if(tinyMode&&id!=='tiny'){
+    /* switching away mid-shrink: step out of the model first,
+       never stand full-size inside it */
+    cleanupQuest('tiny');
+    pos.set(44,164.5);yaw=1.9;pitch=-0.03;faceYaw=yaw;
+  }
   closeAllPanels(null);
   if(questState.active&&questState.active!==id)cleanupQuest(questState.active);
   questState.active=id;questState.since=performance.now();questState.hinted=false;
@@ -10389,6 +10408,9 @@ function startFinale(force){
   finaleResetProps();
   if(driving)resetVehicles();
   housePose=null;
+  if(questState.active){cleanupQuest(questState.active);questState.active=null;}
+  document.body.classList.remove('tiny');
+  closeAllPanels(null);hideAiWelcome();
   tinyMode=false;closeTalk();questPanelHide();
   revealCard.classList.remove('open');
   if(window.__hudongCloseMap)window.__hudongCloseMap();
@@ -12334,7 +12356,8 @@ function releaseBlock(b){
   b.grabbedBy=null;
   b.mesh.material.emissiveIntensity=0.32;
   var slot=blockSlotWorld(b),p=b.mesh.position;
-  if(Math.hypot(p.x-slot.x,p.z-slot.z)<1.05&&Math.abs(p.y-slot.y)<1.4){
+  if(Math.hypot(b.target.x-slot.x,b.target.z-slot.z)<1.05&&
+     Math.abs(b.target.y-slot.y)<1.4){
     p.copy(slot);
     b.mesh.rotation.set(0,b.def.roof?Math.PI/4:0,0);
     b.snapped=true;b.ghost.visible=false;
@@ -12361,6 +12384,7 @@ function releaseBlock(b){
     if(typeof updateBlockPanel==='function')updateBlockPanel();
     return;
   }
+  p.x=b.target.x;p.z=b.target.z; /* land where the hand let go */
   var sup=blockSupportY(b,p.x,p.z);
   p.y=sup.y+b.def.size[1]/2;
   if(sup.on&&sup.y>sup.base+0.05){
@@ -12781,7 +12805,7 @@ function releaseModule(m){
     showToast(cand.why);
     questTone(330,0.3,0,0.09);
     if(m.prevPlaced)placeModuleAt(m,m.prevPlaced);else sendModuleHome(m);
-  }else if(p.x>SITE.x+7.6||p.x<SITE.x-8.2||Math.hypot(p.x-SITE.x,p.z-SITE.z)>20){ /* dropped on the trays or past the gate: back to its shelf */
+  }else if(m.target.x>SITE.x+7.6||m.target.x<SITE.x-8.2||Math.hypot(m.target.x-SITE.x,m.target.z-SITE.z)>20){ /* dropped on the trays or past the gate: back to its shelf */
     sendModuleHome(m);
     if(m.prevPlaced)showToast(m.def.name+'收回模組架了，可以重新拼');
   }else if(m.prevPlaced){
@@ -12805,7 +12829,7 @@ function rotateBuildSelection(){
 }
 function resetBuildModules(){
   modules.forEach(function(m){
-    if(m.grabbedBy)return;
+    if(m.grabbedBy)releaseModule(m); /* settle occupancy before clearing it */
     m.placed=null;m.prevPlaced=null;m.yawTarget=Math.PI/2;
     sendModuleHome(m);
   });
@@ -14144,9 +14168,12 @@ for(var vri=0;vri<2;vri++)(function(idx){
         return;
       }
       if(!grabOnly){vrActivate(vr);return;}
+      st.mode='teleport'; /* squeeze-hold teleports past interactables too */
       return;
     }
-    if(vrSunRay(r.o,r.d)){st.mode='grabSun';return;}
+    if(vrSunRay(r.o,r.d)){
+      st.mode='grabSun';st.grabVia=grabOnly?'squeeze':'select';return;
+    }
     if(!grabOnly&&questState.active==='photo'&&questState.photoReady){
       takePhoto();return;
     }
@@ -14162,6 +14189,7 @@ for(var vri=0;vri<2;vri++)(function(idx){
       return; /* the other button is still holding it */
     }
     else if(st.mode==='grabSun'){
+      if(st.grabVia&&st.grabVia!==via)return; /* other button still holds it */
       if(benchShaded())showToast('影子蓋住涼亭座位了，好涼快！');
       else showToast(sunTimeName(sunT)+'：影子還沒蓋住堤坡涼亭座位');
     }else if(st.mode==='teleport'&&st.landing&&st.landingOk){
@@ -14439,7 +14467,7 @@ document.getElementById('buildPill').addEventListener('click',function(){
      roof/tree tray at the right, house front toward the road */
   pos.set(BUILD_STAND.x,BUILD_STAND.z);yaw=Math.PI/2;pitch=-0.1;faceYaw=yaw;
   buildCamAmt=Math.max(buildCamAmt,0.9); /* giant view right away */
-  if(viewMode!=='third')setView('third',false);
+  if(viewMode!=='third'&&!renderer.xr.isPresenting)setView('third',false);
   closeAllPanels(buildPanelEl);setPanelOpen(buildPanelEl,true);
   showToast('蓋房子基地面向道路：左手房間、右手屋頂，拖到格子上，拼好家就亮燈');
 });
@@ -14517,6 +14545,7 @@ function aiStepsRun(){
   });
 }
 function aiTeleport(dest){
+  if(finaleActive||finaleSettle)return false;
   if(tinyTeleportBlock())return false;
   start();
   if(renderer.xr.isPresenting)vrFade=1;
@@ -14956,7 +14985,7 @@ function restoreFlatQuality(){
   sun.shadow.camera.top=box;sun.shadow.camera.bottom=-box;
   sun.shadow.camera.far=lite?420:650;
   sun.shadow.camera.updateProjectionMatrix();
-  var ms=lite?512:1024;
+  var ms=softwareGL?512:1024;
   if(sun.shadow.mapSize.x!==ms){
     sun.shadow.mapSize.set(ms,ms);
     if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
@@ -15316,7 +15345,7 @@ function updateVRInteractions(dt,t){
       key='exitCar';label='停留一下，下車';
     }else if(introPhase==='done'&&!gazeHold&&cd.y>0.72&&!sunHitNow&&
              !(hit&&hit.object.userData.vr.type==='ui')){
-      key='menu';label=vrUiOpen?'停留一下，關閉選單':'抬頭停留，開選單';
+      key='menu';label=(vrUiOpen&&vrUiKind==='menu')?'停留一下，關閉選單':'抬頭停留，開選單';
     }else if(introPhase==='done'&&!driving&&questState.active==='photo'&&
        questState.photoReady&&!hit){
       key='shutter';label='停留一下，喀嚓拍照！';
@@ -15632,6 +15661,13 @@ filterBtn.addEventListener('click',function(){
 });
 applyFilter();
 
+/* a full-screen card (map / quest reveal / 小湖 welcome) owns the
+   input while it is up: no walking, driving or hotkeys behind it */
+function hudModalOpen(){
+  return document.getElementById('mapPanel').classList.contains('open')||
+    document.getElementById('revealCard').classList.contains('open')||
+    document.getElementById('aiWelcome').classList.contains('open');
+}
 function start(){
   if(introPhase!=='done')return; /* opening still flying: ignore stray input */
   if(started)return;started=true;
@@ -15659,6 +15695,12 @@ addEventListener('keydown',function(e){
      (e.target.tagName==='BUTTON'||e.target.tagName==='A'))return;
   if(finaleActive){if(e.code==='Escape')endFinale(true);return;}
   if(finaleSettle)return; /* settlement card owns the input */
+  if(hudModalOpen()){
+    keys[e.code]=false;
+    if(e.code==='Escape')
+      document.getElementById('revealCard').classList.remove('open');
+    return; /* map / welcome close themselves on Escape */
+  }
   if(e.repeat){keys[e.code]=true;return;}
   keys[e.code]=true;start();
   if(e.code==='KeyV'||e.code==='KeyC')toggleView();
@@ -15712,7 +15754,7 @@ var lookPointer=null,lastLX=0,lastLY=0,downLX=0,downLY=0,downAt=0;
 var cv=renderer.domElement;
 cv.addEventListener('pointerdown',function(e){
   if(introPhase!=='done')return; /* a tap only starts the music here */
-  if(finaleActive||finaleSettle)return; /* cutscene owns the camera */
+  if(finaleActive||finaleSettle||hudModalOpen())return; /* cutscene / modal owns the camera */
   start();
   if(vrPointerDown(e)){cv.setPointerCapture(e.pointerId);return;}
   lookPointer=e.pointerId;lastLX=e.clientX;lastLY=e.clientY;
@@ -15740,7 +15782,9 @@ function endLook(e){
 }
 cv.addEventListener('pointerup',endLook);cv.addEventListener('pointercancel',endLook);
 cv.addEventListener('dblclick',function(){
-  if(cv.requestPointerLock)cv.requestPointerLock();
+  if(!cv.requestPointerLock||hudModalOpen())return;
+  try{var _pl=cv.requestPointerLock();
+    if(_pl&&_pl.catch)_pl.catch(function(){});}catch(e){}
 });
 document.addEventListener('mousemove',function(e){
   if(document.pointerLockElement===cv){
@@ -15758,7 +15802,7 @@ function joyMove(e){
   knob.style.transform='translate('+dx+'px,'+dy+'px)';
   joyVec.x=dx/max;joyVec.y=dy/max;
 }
-joy.addEventListener('pointerdown',function(e){if(finaleActive||finaleSettle)return;start();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e);e.preventDefault();});
+joy.addEventListener('pointerdown',function(e){if(finaleActive||finaleSettle||hudModalOpen())return;start();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e);e.preventDefault();});
 joy.addEventListener('pointermove',function(e){if(e.pointerId===joyPointer)joyMove(e);});
 function joyEnd(e){
   if(e.pointerId!==joyPointer)return;joyPointer=null;joyVec.x=joyVec.y=0;
@@ -16331,14 +16375,20 @@ function angleLerp(a,b,t){
 }
 function driveStep(dt,t){
   var throttle=0,brake=0,steerIn=0;
-  if(keys.KeyW||keys.ArrowUp||pedalGas)throttle=1;
-  if(keys.KeyS||keys.ArrowDown||pedalBrake)brake=1;
-  if(keys.KeyA||keys.ArrowLeft)steerIn-=1;
-  if(keys.KeyD||keys.ArrowRight)steerIn+=1;
-  steerIn+=joyVec.x;
-  if(joyVec.y<-0.14)throttle=Math.max(throttle,Math.min(1,-joyVec.y*1.25));
-  if(joyVec.y>0.14)brake=Math.max(brake,Math.min(1,joyVec.y*1.25));
-  if(renderer.xr.isPresenting){
+  if(hudModalOpen()){vehSpeed-=vehSpeed*1.6*dt;
+    if(Math.abs(vehSpeed)<0.08)vehSpeed=0;}
+  if(!hudModalOpen()){
+    if(keys.KeyW||keys.ArrowUp||pedalGas)throttle=1;
+    if(keys.KeyS||keys.ArrowDown||pedalBrake)brake=1;
+    if(keys.KeyA||keys.ArrowLeft)steerIn-=1;
+    if(keys.KeyD||keys.ArrowRight)steerIn+=1;
+  }
+  if(!hudModalOpen()){
+    steerIn+=joyVec.x;
+    if(joyVec.y<-0.14)throttle=Math.max(throttle,Math.min(1,-joyVec.y*1.25));
+    if(joyVec.y>0.14)brake=Math.max(brake,Math.min(1,joyVec.y*1.25));
+  }
+  if(renderer.xr.isPresenting&&!hudModalOpen()){
     throttle=Math.max(throttle,vrDrive.throttle);
     brake=Math.max(brake,vrDrive.brake);
     steerIn+=vrDrive.steer;
@@ -16514,7 +16564,7 @@ function step(){
   if(keys.KeyA||keys.ArrowLeft)ix-=1;
   if(keys.KeyD||keys.ArrowRight)ix+=1;
   ix+=joyVec.x;iz+=-joyVec.y;
-  if(finaleActive||finaleSettle){ix=0;iz=0;} /* cutscene / settlement: stand and watch */
+  if(finaleActive||finaleSettle||hudModalOpen()){ix=0;iz=0;} /* cutscene / settlement / modal card: stand and watch */
   var mag=Math.hypot(ix,iz);
   if(mag>1){ix/=mag;iz/=mag;mag=1;}
   if(housePose){ /* sitting / lying at home: movement stands you up */
@@ -16754,7 +16804,10 @@ function step(){
     if(slowMs>3000){
       var avgMs=slowMs/Math.max(1,slowCount);slowMs=0;slowCount=0;
       var inXRnow=renderer.xr.isPresenting;
-      var limit=inXRnow?15.5:(mobile?26:24);
+      /* flat-view limits are deliberately forgiving so resolution
+         is only traded away when a device is truly struggling
+         (~33fps sustained on phones); XR keeps the strict 72Hz bar */
+      var limit=inXRnow?15.5:(mobile?30:27);
       if(window.__hudongPerf){
         window.__hudongPerf.frameMs=Math.round(avgMs*10)/10;
         window.__hudongPerf.drawCalls=renderer.info.render.calls;
@@ -16765,7 +16818,7 @@ function step(){
         qualityStep=1;
         if(inXRnow){applyXrQuality();}
         else{
-          pixelRatioCap=mobile?0.85:1.25;applyRenderSize();
+          pixelRatioCap=mobile?1.2:1.6;applyRenderSize();
           if(composer){composer.setPixelRatio(pixelRatioCap);composer.setSize(innerWidth,innerHeight);}
           showToast('效能模式：已降低解析度，光暈與陰影保留');
         }
@@ -16773,7 +16826,7 @@ function step(){
         qualityStep=2;
         if(inXRnow)applyXrQuality();else shadowEvery=3;
         if(!inXRnow){
-          pixelRatioCap=mobile?0.7:1.0;applyRenderSize();
+          pixelRatioCap=mobile?1.0:1.3;applyRenderSize(); /* floor: never render below 1x CSS pixels on phones */
           if(composer){composer.setPixelRatio(pixelRatioCap);composer.setSize(innerWidth,innerHeight);}
           if(bloomPass)bloomPass.setSize(Math.max(64,innerWidth>>3),Math.max(64,innerHeight>>3));
           showToast('效能模式：已再降低解析度，光暈與陰影保留');
@@ -16912,7 +16965,11 @@ var panel=document.getElementById('mapPanel'),
 function copyMap(){try{bg.drawImage(mini,0,0,big.width,big.height);}catch(e){}}
 function openMap(){
   if(document.body.classList.contains('loading')||document.body.classList.contains('intro')||
-     document.body.classList.contains('driving'))return;
+     document.body.classList.contains('driving')||
+     document.body.classList.contains('finale')||
+     document.body.classList.contains('finale-settle')||
+     document.getElementById('revealCard').classList.contains('open')||
+     document.getElementById('aiWelcome').classList.contains('open'))return;
   panel.classList.add('open');
   if(window.__drawMinimap)window.__drawMinimap();
   copyMap();
