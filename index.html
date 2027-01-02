@@ -1216,7 +1216,7 @@ function dismissBootSplash(){var b=document.getElementById('bootSplash');
   if(window.__hudongBootWatchdog){clearTimeout(window.__hudongBootWatchdog);window.__hudongBootWatchdog=null;}
   if(!b)return;b.style.opacity='0';
   setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b);},500);}
-var errTimer=null;
+var errTimer=null,errLastMsg='',errLastAt=0,errShownCount=0;
 function hideErr(){
   if(errTimer){clearTimeout(errTimer);errTimer=null;}
   errBox.style.display='none';
@@ -1227,8 +1227,19 @@ function showErr(m){
      a permanent 「場景載入問題」 banner over play — nor strip the
      intro/loading classes, which resurrects the start card over
      the scene. Mid-game errors show briefly, can be tapped away,
-     and the game keeps running. */
+     and the game keeps running. A hiccup that repeats (a timer or
+     a per-frame subsystem throwing again and again) must not keep
+     re-raising the banner either: the same message is shown at
+     most once every two minutes, repeats never reset the hide
+     timer, and after three mid-game banners the rest stay in the
+     console only — play is never nagged by a red strip. */
   var fatal=(typeof introLoadedFlag==='undefined'||!introLoadedFlag);
+  if(!fatal){
+    var nowMs=Date.now();
+    if(m===errLastMsg&&nowMs-errLastAt<120000)return;
+    if(errShownCount>=3){console.error('[hudong]',m);return;}
+    errLastMsg=m;errLastAt=nowMs;errShownCount++;
+  }
   dismissBootSplash();
   errBox.style.display='block';
   errBox.textContent=fatal?('場景載入問題：'+m)
@@ -16526,6 +16537,24 @@ yield [99.98,'馬上就好…'];
 var clock=new THREE.Clock(),mmTimer=0,placeTimer=0;
 var frameNo=0,lastFrameMs=0,slowMs=0,slowCount=0,qualityStep=0;
 var lastCollX=1e9,lastCollZ=1e9,enterCarShown='',placeShown='',labelTimer=0;
+/* Per-subsystem isolation for the per-frame updates: if one of them
+   throws, the rest of the frame (movement, camera, render) still
+   runs instead of the picture freezing on the last good frame while
+   the red banner reappears every ~30s. A subsystem that keeps
+   throwing is switched off for the session after 20 straight
+   failures; the banner itself is deduped inside showErr. */
+var guardStrikes={},guardOff={};
+function guardUpdate(name,fn,dt,t){
+  if(guardOff[name])return;
+  try{fn(dt,t);guardStrikes[name]=0;}
+  catch(e){
+    guardStrikes[name]=(guardStrikes[name]||0)+1;
+    if(guardStrikes[name]>=20)guardOff[name]=true;
+    if(guardStrikes[name]===1||guardStrikes[name]===20)
+      showErr(e&&e.message?e.message:'未知錯誤');
+    console.error('[hudong]',name,e);
+  }
+}
 function step(){
   var dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;
   var inWater=false,groundH=0;
@@ -16644,9 +16673,9 @@ function step(){
     if(carTxt){enterCarBtn.textContent=carTxt;enterCarBtn.style.display='block';}
     else enterCarBtn.style.display='none';
   }
-  updateNpcs(dt,t); /* guides sway, wave, face the player, talk prompt */
-  updateAiGuide(dt,t); /* AI guide hover, wave, beacon pulse */
-  updateAmbientPeople(dt,t); /* residents live their day around the map */
+  guardUpdate('npcs',updateNpcs,dt,t); /* guides sway, wave, face the player */
+  guardUpdate('aiGuide',updateAiGuide,dt,t); /* AI guide hover, wave, beacon */
+  guardUpdate('residents',updateAmbientPeople,dt,t); /* residents' day */
 
   /* head bob: only first-person on foot. Vertical bounce runs at twice
      the stride cycle (one dip per step), lateral sway and a hint of
@@ -16722,12 +16751,12 @@ function step(){
   }
   }
 
-  updateQuests(dt,t); /* quest markers, framing test, checkpoints */
-  updateFinale(dt,t); /* Mazu finale cutscene, fireworks, settlement */
-  updateHouse(dt,t); /* my house: rise, door, fountain, interaction prompt */
-  updateVRInteractions(dt,t); /* VR teleport/laser, blocks, draggable sun */
-  updateSoul(dt,t); /* village lights, resident greetings, finale gathering */
-  updateNight(dt,t); /* night mode dusk/dawn blend, stars, fireflies */
+  guardUpdate('quests',updateQuests,dt,t); /* markers, framing, checkpoints */
+  guardUpdate('finale',updateFinale,dt,t); /* finale cutscene, fireworks */
+  guardUpdate('house',updateHouse,dt,t); /* house rise, door, fountain */
+  guardUpdate('vr',updateVRInteractions,dt,t); /* teleport/laser, blocks, sun */
+  guardUpdate('soul',updateSoul,dt,t); /* village lights, greetings, gathering */
+  guardUpdate('night',updateNight,dt,t); /* dusk/dawn blend, stars, fireflies */
 
   /* after landing the balloon drifts away over the fields, rider
      still waving, until it is a speck and can be put away */
@@ -16765,7 +16794,8 @@ function step(){
 
   if(introPhase==='done'&&!renderer.xr.isPresenting){
     mmTimer+=dt;
-    if(mmTimer>(lite?0.16:0.11)){mmTimer=0;drawMinimap();} /* cached base: live dot + pulse stay smooth */
+    if(mmTimer>(lite?0.16:0.11)){mmTimer=0;
+      guardUpdate('minimap',drawMinimap,dt,t);} /* cached base: dot + pulse */
     placeTimer+=dt;
     if(placeTimer>0.4){placeTimer=0;var placeNow=placeName();
       var placeTxt=(driving?(drivingVehicle==='surrey'?'騎乘中：':'開車中：'):'你在：')+placeNow;
@@ -16835,7 +16865,16 @@ function step(){
     }
   }
   lastFrameMs=nowMs;
-  if(composer&&!renderer.xr.isPresenting)composer.render();
+  if(composer&&!renderer.xr.isPresenting){
+    try{composer.render();}
+    catch(e){
+      /* bloom pipeline failed on this GPU: drop it for the session
+         and keep rendering plainly instead of throwing every frame */
+      composer=null;bloomPass=null;warmPass=null;
+      console.error('[hudong] composer disabled',e);
+      renderer.render(scene,camera);
+    }
+  }
   else renderer.render(scene,camera);
 }
 /* Start rendering just after the document has loaded, so the HUD and
@@ -17252,6 +17291,15 @@ function tryResume(){
   if(p&&p.catch)p.catch(function(){});
 }
 function scheduler(){
+  /* a throw here would repeat every 400ms on the interval and keep
+     re-raising the red error banner; stop the music instead */
+  try{schedulerInner();}
+  catch(e){
+    if(timer){clearInterval(timer);timer=null;}
+    console.error('[hudong] music stopped',e);
+  }
+}
+function schedulerInner(){
   if(!ctx||!enabled)return;
   if(ctx.state!=='running'){
     /* suspended/interrupted (tab switch, call, route change):
