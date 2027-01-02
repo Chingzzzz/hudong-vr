@@ -82,7 +82,9 @@
   #startCard h2{margin:0 0 4px;font-size:17px;color:#274b3a;letter-spacing:.05em}
   #startCard p{margin:0 0 11px;font-size:13px;line-height:1.6;color:#5f5138}
   #startBtn{min-height:48px;width:100%;font-size:16px}
-  #toast{left:50%;top:calc(env(safe-area-inset-top,0px) + 176px);z-index:16;transform:translateX(-50%);background:rgba(23,48,58,.88);color:#fff7e0;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;white-space:normal;text-align:center;line-height:1.45}
+  #toast{left:50%;top:calc(env(safe-area-inset-top,0px) + 176px);z-index:20;transform:translateX(-50%);background:rgba(23,48,58,.88);color:#fff7e0;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;white-space:normal;text-align:center;line-height:1.45}
+  /* VR entry feedback must show over the opening veil/slogan */
+  body.intro #toast{z-index:36;top:auto;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 198px)}
   #err{inset:auto 12px 12px 12px;background:#7a1f1f;color:#fff;border-radius:12px;padding:12px;font-size:13px;display:none;z-index:50;cursor:pointer}
   #warmOverlay{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.55;transition:opacity .3s;background:radial-gradient(ellipse at 50% 42%,rgba(255,196,96,.08),rgba(255,150,60,.14) 58%,rgba(96,44,12,.26))}
   #loading{margin-top:10px;background:rgba(23,48,58,.92);color:#fff7e0;border:1px solid rgba(255,217,138,.45);border-radius:14px;padding:10px 14px 12px;text-align:center;pointer-events:none}
@@ -277,7 +279,7 @@
   }
   /* ---------- opening: hot-air balloon over Hudong ---------- */
   body.intro #topbar,body.intro #minimapWrap,body.intro #buttons,
-  body.intro #joy,body.intro #startCard,body.intro #toast,body.intro #enterCarBtn,
+  body.intro #joy,body.intro #startCard,body.intro #enterCarBtn,
   body.intro #npcTalkBtn,body.intro #npcDialog{display:none!important}
   body:not(.intro) #introVeil,body:not(.intro) #introSlogan,
   body:not(.intro) #introLoad,body:not(.intro) #skipIntroBtn,
@@ -338,6 +340,8 @@
     letter-spacing:.06em;padding:13px 22px;cursor:pointer;
     box-shadow:0 12px 32px rgba(20,60,70,.45)}
   #introVrBtn:active{transform:scale(.96)}
+  #introVrBtn:disabled{opacity:.78;cursor:wait}
+  #introVrBtn:focus-visible,#skipIntroBtn:focus-visible,.btn:focus-visible,.vrPill:focus-visible,.panelClose:focus-visible{outline:3px solid #fff3d6;outline-offset:2px}
   #introVrBtn.unsupported{min-height:42px;padding:10px 15px;font-size:13px;opacity:.88}
   @media (max-width:640px){#introSlogan{padding-top:12dvh}
     #introSlogan.lift{transform:translateY(-7dvh) scale(.72)}}
@@ -498,7 +502,7 @@
     #revealInner{animation:none}
     #photoFlash.go{animation-duration:.2s}
   }
-  body.questing #toast{top:calc(env(safe-area-inset-top,0px) + 176px);z-index:16}
+  body.questing #toast{top:calc(env(safe-area-inset-top,0px) + 176px);z-index:20}
   @media (max-width:1180px){
     #questPanel{top:calc(env(safe-area-inset-top,0px) + 176px)}
     #toast{top:calc(env(safe-area-inset-top,0px) + 244px)}
@@ -639,6 +643,11 @@
   #vrHelpPanel{left:auto;right:146px;width:min(372px,calc(100vw - 170px));
     bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px);
     max-height:calc(100dvh - 272px);overflow-y:auto}
+  /* scrolling the help must not scroll away the way in or the way out */
+  #vrHelpPanel .panelClose{position:sticky;top:0;float:right;
+    margin:-2px -4px 4px 8px}
+  #vrEnterBtn{position:sticky;top:46px;z-index:2}
+  #vrEnterBtn:disabled{cursor:wait}
   .vrSec{margin:13px 0 0;font-size:13px;font-weight:900;color:#b3541e;letter-spacing:.1em}
   #keyHelp{margin-top:7px;background:rgba(23,48,58,.88);color:#fdf6e3;
     border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.75}
@@ -964,7 +973,7 @@ window.__hudongBootWatchdog=setTimeout(function(){
 </div>
 
 <div class="hud" id="minimapWrap"><canvas id="minimap" width="768" height="624" title="點開景點地圖"></canvas><div id="minimapCap">湖東地圖 ▲北</div><button id="mapBtn" type="button">景點地圖</button></div>
-<div class="hud" id="toast"></div>
+<div class="hud" id="toast" role="status" aria-live="polite"></div>
 
 <div class="hud" id="joy"><div id="joyKnob">走動</div></div>
 <button class="hud btn primary" id="enterCarBtn" type="button">上車開車</button>
@@ -1041,13 +1050,13 @@ window.__hudongBootWatchdog=setTimeout(function(){
   <div id="keyHelp"></div>
   <div class="vrSec">VR 操作（Meta Quest）</div>
   <p><b>傳送移動</b>：按住扳機，弧線指向地面，放開就傳送過去，不用搖桿走路、不會暈。</p>
-  <p><b>雷射互動</b>：雷射指向嚮導、信箱、椅子按扳機，就能說話、送信、坐下，取代 E 鍵。雷射指向 AI 導覽員小湖按扳機，或在 VR 選單點「AI 導覽員小湖」，小湖會飛到你身旁跟著你，並跳出 3D 對話面板：點「我想看花」「帶我去拜拜」「任務卡住了」等問題，它依你的位置與任務進度推薦路線，點「帶我去」直接傳送、或「標記光柱」放金色光柱指路；不想跟了，面板裡可讓小湖回服務中心。指向發光積木、房間模組或太陽按住扳機抓取，搖桿上下調整距離；抓著房間模組時按握把鍵旋轉方向。</p>
+  <p><b>雷射互動</b>：雷射指向嚮導、信箱、椅子按扳機，就能說話、送信、坐下，取代 E 鍵。選單或對話面板開著時，扳機只點面板上的按鈕，不會誤傳送或抓到面板後面的東西；先關閉面板再傳送。雷射指向 AI 導覽員小湖按扳機，或在 VR 選單點「AI 導覽員小湖」，小湖會飛到你身旁跟著你，並跳出 3D 對話面板：點「我想看花」「帶我去拜拜」「任務卡住了」等問題，它依你的位置與任務進度推薦路線，點「帶我去」直接傳送、或「標記光柱」放金色光柱指路；不想跟了，面板裡可讓小湖回服務中心。指向發光積木、房間模組或太陽按住扳機抓取，積木／模組用搖桿上下調整距離、太陽用搖桿左右微調時間；抓著房間模組時按握把鍵旋轉方向。</p>
   <p><b>舒適轉向</b>：搖桿左右推一下，畫面一次轉 30 度。沒有手把時，看著目標停留一下也能傳送和互動；抬頭停留開選單，開車時低頭停留下車。</p>
-  <p><b>VR 選單</b>：頭盔裡不會出現平面版右邊那一排按鈕，畫面是乾淨的；需要時按 Y／B 鍵（或搖桿壓下）叫出選單：蓋房子、疊積木、拖太陽、開車、騎遊園車、AI 小湖、景點傳送、關於湖東、退出 VR 都在裡面，雷射點選即可。任務提示與訊息只會顯示在視野下方一小條，沒事時會自己淡出。</p>
+  <p><b>VR 選單</b>：頭盔裡不會出現平面版右邊那一排按鈕，畫面是乾淨的；需要時按 Y／B 鍵（或搖桿壓下）叫出選單：蓋房子、疊積木、拖太陽、夜晚、開車、騎遊園車、AI 小湖、景點傳送、關於湖東、退出 VR 都在裡面，雷射點選即可。沒有手把（手勢追蹤）時，抬頭停留一下也能開／關選單。任務提示與訊息只會顯示在視野下方一小條，沒事時會自己淡出。</p>
   <p><b>拍照任務</b>：兩個場景都進框、圖示亮起時，按任一扳機就喀嚓拍照；想先移動位置，按住握把鍵瞄準地面、放開傳送。雷射指著嚮導或發光物時，扳機優先互動。</p>
   <p><b>開車／遊園車</b>：雷射指向車子按扳機上車；搖桿前推油門、後拉煞車倒車、左右轉向；按握把鍵下車。</p>
-  <p><b>開場</b>：一進網頁就能按左上「進入 VR」，在頭盔裡看熱氣球開場，載入完成後用雷射按「進入湖東」。</p>
-  <p class="vrNote">Quest 實機尚未測試，操作以 WebXR 規格實作，戴上頭盔若有異常請回報。再點一次右邊的「進入 VR・說明」或右上角「收起」就能把這張說明收回去。</p>
+  <p><b>開場</b>：一進網頁、場景還在載入時就能按左上「進入 VR」，在頭盔裡看熱氣球開場，載入完成後用雷射按「進入湖東」。若按鈕顯示「此裝置不支援 VR」，請改用 Meta Quest 瀏覽器直接開啟公開連結（App 內嵌視窗可能擋住 WebXR）。</p>
+  <p class="vrNote">Quest 實機尚未測試，操作以 WebXR 規格實作，戴上頭盔若有異常請回報。點右上角「收起」（或再點一次右邊的「進入 VR・說明」）就能把這張說明收回去。</p>
 </div>
 
 <div class="vrPanel" id="aiPanel" role="dialog" aria-label="AI 導覽員小湖">
@@ -1306,6 +1315,84 @@ document.getElementById('skipIntroBtn').addEventListener('click',function(){
   if(window.__hudongIntroSkip)window.__hudongIntroSkip();
   else introSkipRequested=true;
 });
+/* VR entry from the very first screen: the full enterVR() only exists
+   once the scene has built (~99%), but a Quest player should be able
+   to put the headset on while it loads and watch the balloon opening.
+   This early handler owns the intro button from page load: it reports
+   support right away (not after loading), requests the session inside
+   the click gesture, then hands it to the renderer as soon as the
+   first build chunk creates it. Once the game is built it delegates
+   to the full enterVR(). Feedback goes to #toast, which is styled to
+   show over the opening. */
+(function(){
+  var btn=document.getElementById('introVrBtn');
+  if(!btn)return;
+  var toastEl=document.getElementById('toast'),toastT=null;
+  function vrToast(msg){
+    if(!toastEl)return;
+    toastEl.textContent=msg;toastEl.style.opacity='1';
+    clearTimeout(toastT);
+    toastT=setTimeout(function(){toastEl.style.opacity='0';},5200);
+  }
+  window.__hudongVrToast=vrToast;
+  var supported=null,entering=false;
+  function idleLabel(){
+    btn.disabled=false;
+    btn.textContent=supported===false?'此裝置不支援 VR':'進入 VR';
+    btn.classList.toggle('unsupported',supported===false);
+  }
+  if(navigator.xr&&navigator.xr.isSessionSupported){
+    navigator.xr.isSessionSupported('immersive-vr').then(function(ok){
+      supported=!!ok;window.__hudongVrSupported=supported;
+      if(!entering)idleLabel();
+    }).catch(function(){
+      supported=false;window.__hudongVrSupported=false;
+      if(!entering)idleLabel();
+    });
+  }else{supported=false;window.__hudongVrSupported=false;idleLabel();}
+  function waitRenderer(session,tries){
+    return new Promise(function(resolve,reject){
+      (function poll(){
+        if(window.__hudongXR){resolve(window.__hudongXR);return;}
+        if(tries--<=0){reject(new Error('renderer timeout'));return;}
+        setTimeout(poll,120);
+      })();
+    });
+  }
+  btn.addEventListener('click',function(){
+    if(window.__hudongEnterVr){window.__hudongEnterVr();return;}
+    if(entering)return;
+    if(!navigator.xr||supported===false){
+      vrToast('此裝置／瀏覽器不支援 WebXR，請用 Meta Quest 瀏覽器直接開啟公開連結');
+      return;
+    }
+    entering=true;btn.disabled=true;btn.textContent='進入 VR 中…';
+    navigator.xr.requestSession('immersive-vr',
+      {optionalFeatures:['local-floor','bounded-floor']})
+    .then(function(session){
+      try{
+        var rates=session.supportedFrameRates;
+        if(session.updateTargetFrameRate&&(!rates||rates.indexOf(72)>=0)){
+          var pr=session.updateTargetFrameRate(72);
+          if(pr&&pr.catch)pr.catch(function(){});
+        }
+      }catch(e){}
+      return waitRenderer(session,500).then(function(xr){
+        xr.setReferenceSpaceType('local-floor');
+        return xr.setSession(session).catch(function(){
+          xr.setReferenceSpaceType('local');
+          return xr.setSession(session);
+        });
+      });
+    }).then(function(){
+      entering=false;idleLabel();
+      vrToast('VR 開場：熱氣球俯瞰湖東，載入完成後雷射按「進入湖東」');
+    }).catch(function(){
+      entering=false;idleLabel();
+      vrToast('無法進入 VR，請確認已連接 Meta Quest 並允許沉浸式模式');
+    });
+  });
+})();
 (function rotateIntroTips(){
   var tips=[
     '用 WASD 或左下搖桿走動，拖曳畫面轉視角。',
@@ -13529,11 +13616,15 @@ function vrUiDrawBg(title,body){
   g.fill();g.strokeStyle='#d97f26';g.lineWidth=6;g.stroke();
   g.textAlign='center';g.textBaseline='middle';
   g.fillStyle='#274b3a';
-  g.font='900 54px "Noto Sans TC","PingFang TC",sans-serif';
+  var tfs=54;
+  g.font='900 '+tfs+'px "Noto Sans TC","PingFang TC",sans-serif';
+  while(tfs>30&&g.measureText(title||'').width>920){
+    tfs-=3;g.font='900 '+tfs+'px "Noto Sans TC","PingFang TC",sans-serif';
+  }
   g.fillText(title||'',512,72);
   g.font='700 33px "Noto Sans TC","PingFang TC",sans-serif';
   g.fillStyle='#5f5138';
-  var lines=vrUiWrap(g,body||'',920).slice(0,6);
+  var lines=vrUiWrap(g,body||'',920).slice(0,8);
   lines.forEach(function(ln,i){g.fillText(ln,512,146+i*44);});
   vrUiBgTex.needsUpdate=true;
   return lines.length;
@@ -13585,13 +13676,16 @@ function showVrUi(kind,title,body,buttons,anchor){
   vrUiButtons.forEach(function(b){
     vrUiGroup.remove(b);
     var i=vrHits.indexOf(b);if(i>=0)vrHits.splice(i,1);
+    if(b.geometry)b.geometry.dispose();
+    if(b.material){if(b.material.map)b.material.map.dispose();
+      b.material.dispose();}
   });
   vrUiButtons=[];
   var cols=buttons.length<=2?1:3;
   var rows=Math.ceil(buttons.length/cols);
   /* grow the card downward so the last button row (main menu has
      11-13 buttons = 4-5 rows) never hangs below the background */
-  var btnTop=bodyLines>4?-0.20:-0.10;
+  var btnTop=bodyLines>6?-0.36:(bodyLines>4?-0.20:-0.10);
   var needBottom=btnTop-(rows-1)*0.175-0.10;
   var extra=Math.max(0,-0.695-needBottom);
   vrUiBg.scale.y=(1.39+extra)/1.39;
@@ -13646,7 +13740,11 @@ function vrHudDraw(line1,line2){
   l1.forEach(function(ln){g.fillText(ln,512,y);y+=50;});
   if(line2){
     g.fillStyle='#ffd98a';
-    g.font='900 42px "Noto Sans TC","PingFang TC",sans-serif';
+    var hfs=42;
+    g.font='900 '+hfs+'px "Noto Sans TC","PingFang TC",sans-serif';
+    while(hfs>24&&g.measureText(line2).width>940){
+      hfs-=2;g.font='900 '+hfs+'px "Noto Sans TC","PingFang TC",sans-serif';
+    }
     g.fillText(line2,512,182);
   }
   vrHudTex.needsUpdate=true;
@@ -13709,6 +13807,13 @@ function vrHudRefresh(){
 }
 /* driving input from thumbsticks / gaze, merged in driveStep */
 var vrDrive={throttle:0,brake:0,steer:0};
+function vrHasGamepad(){
+  var session=renderer.xr.getSession();
+  if(!session||!session.inputSources)return false;
+  for(var j=0;j<session.inputSources.length;j++)
+    if(session.inputSources[j].gamepad)return true;
+  return false;
+}
 function vrGamepadFor(st,i){
   var session=renderer.xr.getSession();
   var sources=session?session.inputSources:[];
@@ -13802,14 +13907,30 @@ function showVrMenu(page){
   }
 }
 /* opening panel inside the headset */
-var vrIntroKey='';
+var vrIntroKey='',vrIntroAnchored=false;
+function vrIntroTryAnchor(){
+  if(vrIntroAnchored)return;
+  /* first live headset pose: put the enter panel in front of where
+     the player is actually facing (the fixed overlook spot could
+     start behind them depending on how they were standing).
+     camera.position holds the decomposed headset pose only after
+     the first XR frame; before that it is the flat orbit pose. */
+  var cp=camera.position;
+  if(renderer.xr.isPresenting&&Math.abs(cp.x)<2.5&&
+     cp.y>0.2&&cp.y<2.6&&Math.abs(cp.z)<2.5){
+    vrUiAnchor(3.1,-0.55);vrIntroAnchored=true;
+  }else if(!vrUiGroup.visible||vrUiKind!=='intro'){
+    vrUiGroup.position.set(28.6,57.4,192.6);
+    vrUiGroup.lookAt(30,58.6,196);
+  }
+}
 function vrIntroPanel(){
   var pct=introPctEl?introPctEl.textContent:'0%';
   var ready=!!introLoadedFlag;
   /* canvas redraw + texture upload in-headset is pricey: refresh
      the loading panel in 5% steps instead of every percent */
   var key=(ready?'ready':Math.floor((parseInt(pct,10)||0)/5))+'|'+ready;
-  if(vrUiKind==='intro'&&key===vrIntroKey)return;
+  if(vrUiKind==='intro'&&key===vrIntroKey){vrIntroTryAnchor();return;}
   vrIntroKey=key;
   showVrUi('intro','你來了，湖東就亮了。',
     ready?'熱氣球帶你俯瞰湖東：媽祖廣場、花海、老街都在腳下。\n載入完成，準備降落媽祖廣場！'
@@ -13824,9 +13945,7 @@ function vrIntroPanel(){
         introEnterReady=true;
         introFinish(); /* opens the 小湖 welcome panel in-headset */
       }}],'keep');
-  /* fixed in front of the overlook, below the balloon view */
-  vrUiGroup.position.set(28.6,57.4,192.6);
-  vrUiGroup.lookAt(30,58.6,196);
+  vrIntroTryAnchor();
 }
 window.__vrIntroFrame=vrIntroPanel;
 /* per-frame VR UI: HUD, menu button, driving sticks, card mirrors */
@@ -13914,7 +14033,7 @@ function vrUiFrame(dt){
         vrDrive.steer+ax*1.2));
     }
   });
-  if(driving&&!vrAnyController()){
+  if(driving&&!vrHasGamepad()){
     /* gaze driving: look toward where you want to go */
     var cq=new THREE.Quaternion();
     camera.getWorldQuaternion(cq);
@@ -14054,6 +14173,14 @@ var vrRaycaster=new THREE.Raycaster();
 var vrControllers=[];
 function vrRayFrom(origin,dir,maxDist){
   vrRaycaster.set(origin,dir);vrRaycaster.far=maxDist;
+  /* a 3D panel is drawn on top of the world (depthTest off), so its
+     buttons must win the ray too — and while a panel is open the
+     world behind it is not pressable at all, otherwise a trigger
+     aimed past the menu teleports/grabs and strands the panel. */
+  if(vrUiOpen){
+    var uiHits=vrRaycaster.intersectObjects(vrUiButtons,false);
+    return uiHits.length?uiHits[0]:null;
+  }
   var hits=vrRaycaster.intersectObjects(vrHits,false);
   for(var i=0;i<hits.length;i++){
     var vr=hits[i].object.userData.vr;
@@ -14114,6 +14241,7 @@ for(var vri=0;vri<2;vri++)(function(idx){
   mDisc.rotation.x=-Math.PI/2;mDisc.renderOrder=997;marker.add(mDisc);
   marker.visible=false;scene.add(marker);
   var label=vrTextSprite(512,150,0.36,0.105);
+  label.sprite.material.depthTest=false;label.sprite.renderOrder=997;
   label.sprite.position.set(0,0.11,-0.58);label.sprite.visible=false;
   c.add(label.sprite);
   var st={c:c,laser:laser,arc:arc,arcDots:arcDots,marker:marker,mRing:mRing,mDisc:mDisc,
@@ -14144,6 +14272,17 @@ for(var vri=0;vri<2;vri++)(function(idx){
     var uiHit=vrRayFrom(od0.o,od0.d,40);
     if(uiHit&&uiHit.object.userData.vr.type==='ui'){
       if(!grabOnly)vrActivate(uiHit.object.userData.vr);
+      else if(driving&&introPhase==='done'){exitVehicle();setView('first',false);}
+      else if(st.mode==='grabModule'&&st.module)rotateModule(st.module);
+      return;
+    }
+    if(vrUiOpen){
+      /* panel open and the ray misses its buttons: only the held-state
+         squeeze actions still work, nothing in the world is pressed */
+      if(grabOnly&&driving&&introPhase==='done'){
+        exitVehicle();setView('first',false);
+      }else if(grabOnly&&st.mode==='grabModule'&&st.module)
+        rotateModule(st.module);
       return;
     }
     if(introPhase!=='done'||finaleActive||finaleSettle)return;
@@ -14229,8 +14368,8 @@ function vrUpdateArc(st,r){
     if(p.y<=gy+0.05&&v.y<0){
       p.y=gy+0.05;landed=true;
       st.landing={x:p.x,z:p.z};
-      st.landingOk=Math.hypot(p.x-pos.x,p.z-pos.y)<=24&&
-        vrTeleportOk(p.x,p.z);
+      st.landingFar=Math.hypot(p.x-pos.x,p.z-pos.y)>24;
+      st.landingOk=!st.landingFar&&vrTeleportOk(p.x,p.z);
     }
   }
   posAttr.needsUpdate=true;
@@ -14251,6 +14390,7 @@ var gazeReticle=new THREE.Mesh(new THREE.TorusGeometry(0.055,0.008,8,28),
 gazeReticle.position.set(0,0,-2.2);gazeReticle.renderOrder=998;
 gazeReticle.visible=false;camera.add(gazeReticle);
 var gazeLabel=vrTextSprite(512,150,0.8,0.235);
+gazeLabel.sprite.material.depthTest=false;gazeLabel.sprite.renderOrder=997;
 gazeLabel.sprite.position.set(0,-0.45,-2.2);gazeLabel.sprite.visible=false;
 camera.add(gazeLabel.sprite);
 var gazeKey='',gazeDwell=0,gazeHold=null;
@@ -15009,7 +15149,7 @@ function dropBurnerLight(){
     introBurnerLight.parent.remove(introBurnerLight);
   introBurnerLight=null;
 }
-renderer.xr.addEventListener('sessionstart',function(){
+function vrSessionStart(){
   applyXrQuality();
   if(introPhase==='done'&&!balloonGroup.visible)dropBurnerLight();
   vrSnapshot={x:pos.x,z:pos.y,yaw:yaw,pitch:pitch,view:viewMode,
@@ -15023,11 +15163,18 @@ renderer.xr.addEventListener('sessionstart',function(){
   document.body.classList.add('in-vr');
   setView('first',false);
   closeAllPanels(null);
-  closeTalk();
+  /* mid-conversation on the flat screen: keep talking in the headset
+     instead of silently dropping the dialogue */
+  if(talkingNpc&&introPhase==='done'){
+    var talkLines=npcCurrentLines(talkingNpc);
+    vrShowSpeech(talkingNpc,talkLines[talkIndex],
+      talkIndex>=talkLines.length-1?'再點一次，接小任務':'再點一次，下一句');
+    if(talkIndex>=talkLines.length-1)vrQuestArmed=talkingNpc;
+  }else closeTalk();
   if(window.__hudongCloseMap)window.__hudongCloseMap();
   if(typeof clearStuckInput==='function')clearStuckInput();
   if(introPhase!=='done'){
-    vrIntroKey='';vrIntroPanel();
+    vrIntroKey='';vrIntroAnchored=false;vrIntroPanel();
     showToast('VR 開場：熱氣球俯瞰湖東，載入完成後雷射按「進入湖東」');
   }else if(document.getElementById('aiWelcome').classList.contains('open')){
     hideAiWelcome();showAiWelcomeVr();
@@ -15038,7 +15185,12 @@ renderer.xr.addEventListener('sessionstart',function(){
     if(window.__vrToast)
       window.__vrToast('按住扳機瞄準地面、放開傳送・Y／B 鍵開選單',6000);
   }
-});
+}
+renderer.xr.addEventListener('sessionstart',vrSessionStart);
+/* entered VR from the opening screen before the scene finished
+   building: this handler registered too late for sessionstart, so
+   run it now to apply the headset profile / snapshot / first view */
+if(renderer.xr.isPresenting)vrSessionStart();
 renderer.xr.addEventListener('sessionend',function(){
   restoreFlatQuality();
   if(introPhase==='done'&&!balloonGroup.visible)dropBurnerLight();
@@ -15058,24 +15210,30 @@ renderer.xr.addEventListener('sessionend',function(){
   vrQuestArmed=null;
   if(typeof clearStuckInput==='function')clearStuckInput();
   rig.scale.setScalar(1);
-  /* back to where you were before putting the headset on — unless
-     the opening was finished inside VR, then land at the plaza */
+  vrIntroAnchored=false;
+  /* stay where the headset left you: exploring/teleporting in VR and
+     then snapping back to the pre-VR spot on exit loses your place
+     (and strands open dialogues/panels). Only an unfinished opening
+     restores the snapshot, since the flat intro owns the camera. */
+  var stayed=false;
   if(vrSnapshot){
-    if(driving&&!vrSnapshot.driving)exitVehicle();
-    if(questState.active||tinyMode){
-      /* mid-quest in the headset: stay where the quest left you
-         instead of snapping back to the pre-VR spot */
-      setView('third',false);
-    }else if(vrSnapshot.introDone||introPhase!=='done'){
+    if(introPhase!=='done'){
       pos.set(vrSnapshot.x,vrSnapshot.z);
       yaw=vrSnapshot.yaw;pitch=vrSnapshot.pitch;faceYaw=yaw;
       setView(vrSnapshot.view,false);
     }else{
+      if(driving)exitVehicle();
       setView('third',false);
+      stayed=true;
     }
     vrSnapshot=null;
+  }else if(introPhase==='done'){
+    if(driving)exitVehicle();
+    setView('third',false);
+    stayed=true;
   }
-  showToast(questState.active?'已退出 VR，任務繼續進行':'已退出 VR，回到原來的位置');
+  showToast(questState.active?'已退出 VR，任務繼續進行'
+    :(stayed?'已退出 VR，留在目前位置':'已退出 VR'));
 });
 
 /* ----- per-frame update ----- */
@@ -15257,7 +15415,8 @@ function updateVRInteractions(dt,t){
     if(st.mode==='teleport'){
       vrUpdateArc(st,r);
       st.laser.scale.z=2.2;st.laser.material.color.setHex(0x7fd8f2);
-      st.label.set(st.landingOk?'放開扳機傳送':'這裡不能站','',
+      st.label.set(st.landingOk?'放開扳機傳送'
+        :(st.landingFar?'太遠了，靠近一點再傳送':'這裡不能站'),'',
         st.landingOk?'#2e9e7a':'#e8433c');
       st.label.sprite.visible=true;
       return;
@@ -15306,6 +15465,11 @@ function updateVRInteractions(dt,t){
       st.laser.material.color.setHex(0xffc93c);
       st.label.set(vrLabelFor(hit.object.userData.vr),'','#d97f26');
       st.label.sprite.visible=true;
+    }else if(vrUiOpen){
+      st.laser.scale.z=2.4;st.laser.material.color.setHex(0x7fd8f2);
+      st.label.set('雷射指向面板按鈕按扳機',
+        vrUiKind==='menu'?'Y／B 鍵可關閉選單':'','#2e7ab8');
+      st.label.sprite.visible=true;
     }else if(vrSunRay(r.o,r.d)){
       st.laser.scale.z=9;st.laser.material.color.setHex(0xffc93c);
       st.label.set('抓住太陽拖動','','#d97f26');
@@ -15316,14 +15480,18 @@ function updateVRInteractions(dt,t){
       st.label.sprite.visible=true;
     }
   });
-  /* gaze fallback when no controllers are connected */
-  var gazeMode=!vrAnyController()&&
+  /* gaze fallback: full dwell with no controllers; hand tracking
+     (connected but no gamepad, so no Y/B menu button) gets gaze
+     menu open/close only — pinch laser does everything else */
+  var gazeMenuOnly=vrAnyController()&&!vrHasGamepad();
+  var gazeMode=(!vrAnyController()||gazeMenuOnly)&&
     (introPhase!=='done'?vrUiOpen:(!finaleActive||vrUiOpen));
-  gazeReticle.visible=gazeMode;gazeLabel.sprite.visible=gazeMode;
   if(gazeMode){
     var co=new THREE.Vector3(),cq=new THREE.Quaternion();
     camera.getWorldPosition(co);camera.getWorldQuaternion(cq);
     var cd=new THREE.Vector3(0,0,-1).applyQuaternion(cq).normalize();
+    gazeReticle.visible=!gazeMenuOnly||cd.y>0.55;
+    gazeLabel.sprite.visible=!gazeMenuOnly||cd.y>0.55;
     if(gazeHold&&gazeHold.type==='sun'){
       applySunTime(0.5-cd.x*0.58);
       gazeLabel.set(sunTimeName(sunT),'看地面停留，放開太陽','#d97f26');
@@ -15341,7 +15509,7 @@ function updateVRInteractions(dt,t){
         gc?(gc.valid?'對準格子了！':'這格不行，換一格'):'','#2e7a8a');
     }
     var hit=vrRayFrom(co,cd,40);
-    var sunHitNow=!hit&&introPhase==='done'&&!driving&&vrSunRay(co,cd);
+    var sunHitNow=!hit&&!vrUiOpen&&introPhase==='done'&&!driving&&vrSunRay(co,cd);
     var groundPt=null;
     if(!hit&&!sunHitNow&&cd.y<-0.12){
       var gy=vrGroundY(pos.x,pos.y);
@@ -15352,13 +15520,20 @@ function updateVRInteractions(dt,t){
       }
     }
     var key='',label='';
-    if(introPhase==='done'&&driving&&cd.y<-0.78){
+    if(gazeMenuOnly){
+      if(introPhase==='done'&&cd.y>0.72&&
+         !(hit&&hit.object.userData.vr.type==='ui')){
+        key='menu';
+        label=(vrUiOpen&&vrUiKind==='menu')
+          ?'停留一下，關閉選單':'抬頭停留，開選單';
+      }
+    }else if(introPhase==='done'&&driving&&!vrUiOpen&&cd.y<-0.78){
       key='exitCar';label='停留一下，下車';
     }else if(introPhase==='done'&&!gazeHold&&cd.y>0.72&&!sunHitNow&&
              !(hit&&hit.object.userData.vr.type==='ui')){
       key='menu';label=(vrUiOpen&&vrUiKind==='menu')?'停留一下，關閉選單':'抬頭停留，開選單';
-    }else if(introPhase==='done'&&!driving&&questState.active==='photo'&&
-       questState.photoReady&&!hit){
+    }else if(introPhase==='done'&&!driving&&!vrUiOpen&&
+       questState.active==='photo'&&questState.photoReady&&!hit){
       key='shutter';label='停留一下，喀嚓拍照！';
     }else if(gazeHold){
       if(gazeHold.type==='block'&&groundPt&&
@@ -15377,7 +15552,7 @@ function updateVRInteractions(dt,t){
         :vr.label||vr.kind||'');
       label=vrLabelFor(vr);
     }else if(sunHitNow){key='sun';label='抓住太陽拖動';}
-    else if(groundPt&&introPhase==='done'&&!driving&&!finaleSettle){
+    else if(groundPt&&!vrUiOpen&&introPhase==='done'&&!driving&&!finaleSettle){
       key='tp:'+Math.round(groundPt.x/2)+','+Math.round(groundPt.z/2);
       label='傳送到這裡';}
     if(!gazeHold)gazeLabel.set(label||'看著目標停留一下','','#2e7ab8');
@@ -15416,6 +15591,9 @@ function updateVRInteractions(dt,t){
       gazeReticle.scale.setScalar(1.5);
       gazeReticle.material.color.setHex(0xffffff);
     }
+  }else{
+    gazeReticle.visible=false;gazeLabel.sprite.visible=false;
+    gazeKey='';gazeDwell=0;
   }
 }
 resetBlocks();
@@ -15458,7 +15636,7 @@ var toastTimer=null;
 function showToast(msg){
   toast.textContent=msg;toast.style.opacity='1';
   if(window.__vrToast)window.__vrToast(msg,3400);
-  clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.style.opacity='0';},2200);
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.style.opacity='0';},3600);
 }
 function setView(mode,announce){
   viewMode=mode;
@@ -15817,11 +15995,15 @@ joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',jo
 var vrBtn=document.getElementById('vrBtn');
 var vrEnterBtn=document.getElementById('vrEnterBtn');
 var introVrBtn=document.getElementById('introVrBtn');
-var vrSupported=null;
+var vrEntering=false;
+var vrSupported=(typeof window.__hudongVrSupported==='boolean')
+  ?window.__hudongVrSupported:null;
 function vrSetEnterLabels(text){
   vrEnterBtn.textContent=text;
+  vrEnterBtn.disabled=!!vrEntering;
   if(introVrBtn){
     introVrBtn.textContent=text;
+    introVrBtn.disabled=!!vrEntering;
     introVrBtn.classList.toggle('unsupported',vrSupported===false);
   }
 }
@@ -15838,16 +16020,19 @@ if(navigator.xr&&navigator.xr.isSessionSupported){
 vrBtn.addEventListener('click',function(){
   start();togglePanel(vrHelpEl);
 });
-var vrEntering=false;
 function enterVR(){
   if(vrEntering||renderer.xr.isPresenting)return;
   if(introPhase==='done')start();
-  if(driving){showToast('先下車，再進入 VR 吧');return;}
-  setPanelOpen(vrHelpEl,false);
-  if(!navigator.xr){
-    showToast('此裝置／瀏覽器不支援 WebXR，請用 Meta Quest 瀏覽器開啟');
+  if(driving){
+    setPanelOpen(vrHelpEl,false);
+    showToast('先下車，再進入 VR 吧');return;
+  }
+  if(!navigator.xr||vrSupported===false){
+    /* keep the help panel open: it explains how to open this in Quest */
+    showToast('此裝置／瀏覽器不支援 WebXR，請用 Meta Quest 瀏覽器直接開啟公開連結');
     return;
   }
+  setPanelOpen(vrHelpEl,false);
   vrEntering=true;vrSetEnterLabels('進入 VR 中…');
   navigator.xr.requestSession('immersive-vr',
     {optionalFeatures:['local-floor','bounded-floor']})
@@ -15861,7 +16046,8 @@ function enterVR(){
         if(p&&p.catch)p.catch(function(){});
       }
     }catch(e){}
-    setView('first',false);
+    /* first-person is applied in vrSessionStart once presenting, so a
+       failed request does not silently change the flat view */
     renderer.xr.setReferenceSpaceType('local-floor');
     return renderer.xr.setSession(session).catch(function(){
       renderer.xr.setReferenceSpaceType('local');
@@ -15871,11 +16057,13 @@ function enterVR(){
     vrEntering=false;vrIdleLabel();
   }).catch(function(){
     vrEntering=false;vrIdleLabel();
-    showToast('無法進入 VR，請確認已連接 Meta Quest 並允許權限');
+    showToast('無法進入 VR，請確認已連接 Meta Quest 並允許沉浸式模式');
   });
 }
 vrEnterBtn.addEventListener('click',enterVR);
-if(introVrBtn)introVrBtn.addEventListener('click',enterVR);
+/* the intro button's early handler delegates here once built */
+window.__hudongEnterVr=enterVR;
+vrIdleLabel();
 
 yield [99.96,'正在繪製地圖…'];
 /* ---------- minimap ---------- */
