@@ -15792,17 +15792,8 @@ function endLook(e){
   }
 }
 cv.addEventListener('pointerup',endLook);cv.addEventListener('pointercancel',endLook);
-cv.addEventListener('dblclick',function(){
-  if(!cv.requestPointerLock||hudModalOpen())return;
-  try{var _pl=cv.requestPointerLock();
-    if(_pl&&_pl.catch)_pl.catch(function(){});}catch(e){}
-});
-document.addEventListener('mousemove',function(e){
-  if(document.pointerLockElement===cv){
-    yaw-=e.movementX*0.0026;pitch-=e.movementY*0.0022;
-    pitch=Math.max(-0.85,Math.min(0.95,pitch));
-  }
-});
+/* no pointer lock: a stray double-click while playing used to hide the
+   cursor and swallow every button click until Esc; drag-look covers it */
 
 /* virtual joystick */
 var joy=document.getElementById('joy'),knob=document.getElementById('joyKnob'),joyPointer=null;
@@ -16489,7 +16480,7 @@ function driveStep(dt,t){
   movingAmt=Math.min(1,Math.abs(vehSpeed)/10);
 
   /* camera yaw eases in behind the car unless the player is dragging */
-  if(lookPointer===null&&document.pointerLockElement!==cv){
+  if(lookPointer===null){
     yaw=angleLerp(yaw,vehYaw,dt*(1.6+Math.abs(vehSpeed)*0.07));
   }
 
